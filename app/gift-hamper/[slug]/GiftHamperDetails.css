@@ -1,0 +1,540 @@
+.ghd-page {
+  background: #fffdf8;
+  min-height: 70vh;
+  padding: 35px 0 80px;
+  color: #243b2b;
+}
+
+.ghd-container {
+  width: min(1180px, 92%);
+  margin: 0 auto;
+}
+
+/* Breadcrumb */
+
+.ghd-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #858b81;
+  font-size: 13px;
+  margin-bottom: 35px;
+}
+
+.ghd-breadcrumb a {
+  color: #246b3b;
+  text-decoration: none;
+}
+
+.ghd-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+/* Main details */
+
+.ghd-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 65px;
+  align-items: start;
+}
+
+.ghd-image-section {
+  width: 100%;
+}
+
+.ghd-main-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #f3f0e7;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.ghd-product-image {
+  object-fit: cover;
+}
+
+.ghd-discount {
+  position: absolute;
+  z-index: 2;
+  top: 20px;
+  left: 20px;
+  background: #246b3b;
+  color: white;
+  padding: 9px 15px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Product info */
+
+.ghd-info {
+  padding: 15px 0;
+}
+
+.ghd-category-label {
+  color: #a27b42;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.ghd-info h1 {
+  color: #174b2c;
+  font-size: clamp(30px, 4vw, 43px);
+  line-height: 1.2;
+  margin: 15px 0;
+  font-weight: 700;
+}
+
+.ghd-description {
+  color: #747b70;
+  font-size: 15px;
+  line-height: 1.8;
+  margin-bottom: 24px;
+}
+
+.ghd-price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.ghd-price {
+  font-size: 30px;
+  color: #174b2c;
+  font-weight: 750;
+}
+
+.ghd-old-price {
+  color: #999;
+  text-decoration: line-through;
+  font-size: 18px;
+}
+
+.ghd-save {
+  background: #e7f2e8;
+  color: #246b3b;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 5px;
+}
+
+.ghd-stock {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #626b60;
+  font-size: 13px;
+  margin-bottom: 28px;
+}
+
+.ghd-stock-dot {
+  width: 9px;
+  height: 9px;
+  background: #27934c;
+  border-radius: 50%;
+}
+
+.ghd-stock-dot.out {
+  background: #c0392b;
+}
+
+/* Quantity */
+
+.ghd-quantity-section {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 22px;
+}
+
+.ghd-quantity-section > span {
+  color: #435044;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ghd-quantity-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d9dfd4;
+  border-radius: 7px;
+  height: 42px;
+  overflow: hidden;
+}
+
+.ghd-quantity-control button {
+  width: 42px;
+  height: 100%;
+  border: none;
+  background: #f5f7f1;
+  color: #246b3b;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.ghd-quantity-control button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ghd-quantity-control span {
+  min-width: 42px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Add to cart */
+
+.ghd-add-cart {
+  width: 100%;
+  height: 54px;
+  border: none;
+  border-radius: 7px;
+  background: #246b3b;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ghd-add-cart:hover {
+  background: #174b2c;
+}
+
+.ghd-add-cart:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+
+/* Benefits */
+
+.ghd-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #e9e9df;
+}
+
+.ghd-benefits > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 9px;
+  color: #246b3b;
+}
+
+.ghd-benefits span {
+  font-size: 11px;
+  color: #737b70;
+}
+
+/* Included products */
+
+.ghd-included {
+  margin-top: 95px;
+}
+
+.ghd-section-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.ghd-section-heading > span {
+  color: #a27b42;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.ghd-section-heading h2 {
+  font-size: 34px;
+  color: #174b2c;
+  margin: 12px 0;
+}
+
+.ghd-section-heading p {
+  color: #777f73;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.ghd-items-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.ghd-item-card {
+  background: #fff;
+  border: 1px solid #eceee7;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ghd-item-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(23, 75, 44, 0.08);
+}
+
+.ghd-item-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.85;
+  background: #f3f0e7;
+  display: grid;
+  place-items: center;
+  color: #246b3b;
+}
+
+.ghd-item-image img {
+  object-fit: cover;
+}
+
+.ghd-item-info {
+  padding: 17px;
+}
+
+.ghd-item-info h3 {
+  color: #174b2c;
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.ghd-item-info p {
+  color: #858b81;
+  font-size: 12px;
+  margin: 0 0 9px;
+}
+
+.ghd-item-info span {
+  color: #246b3b;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.ghd-no-items {
+  text-align: center;
+  color: #777;
+  padding: 25px;
+}
+
+/* Continue link */
+
+.ghd-continue {
+  display: flex;
+  justify-content: center;
+  margin-top: 55px;
+}
+
+.ghd-continue a,
+.ghd-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #246b3b;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.ghd-continue a:hover,
+.ghd-back-btn:hover {
+  text-decoration: underline;
+}
+
+/* Toast */
+
+.ghd-toast {
+  position: fixed;
+  top: 95px;
+  right: 25px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: #fff;
+  border: 1px solid #dce9dc;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  padding: 16px 20px;
+  border-radius: 10px;
+  max-width: 360px;
+  animation: ghdToastIn 0.25s ease;
+}
+
+.ghd-toast-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #e7f2e8;
+  color: #246b3b;
+}
+
+.ghd-toast strong {
+  display: block;
+  color: #174b2c;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.ghd-toast p {
+  color: #777;
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+@keyframes ghdToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Loading and error */
+
+.ghd-loading,
+.ghd-error {
+  min-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  text-align: center;
+  padding: 30px;
+}
+
+.ghd-loading p,
+.ghd-error p {
+  color: #777;
+}
+
+.ghd-spinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid #e4ebdf;
+  border-top-color: #246b3b;
+  border-radius: 50%;
+  animation: ghdSpin 0.8s linear infinite;
+}
+
+@keyframes ghdSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ghd-error h2 {
+  color: #174b2c;
+}
+
+.ghd-back-btn {
+  background: #246b3b;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 6px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .ghd-details {
+    gap: 35px;
+  }
+
+  .ghd-items-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .ghd-page {
+    padding: 22px 0 55px;
+  }
+
+  .ghd-breadcrumb {
+    margin-bottom: 22px;
+    font-size: 12px;
+  }
+
+  .ghd-details {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .ghd-info {
+    padding: 0;
+  }
+
+  .ghd-info h1 {
+    font-size: 30px;
+  }
+
+  .ghd-price {
+    font-size: 26px;
+  }
+
+  .ghd-included {
+    margin-top: 65px;
+  }
+
+  .ghd-section-heading h2 {
+    font-size: 27px;
+  }
+
+  .ghd-items-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .ghd-item-info {
+    padding: 12px;
+  }
+
+  .ghd-item-info h3 {
+    font-size: 13px;
+  }
+
+  .ghd-benefits {
+    gap: 8px;
+  }
+
+  .ghd-benefits span {
+    font-size: 10px;
+  }
+
+  .ghd-toast {
+    top: 75px;
+    right: 12px;
+    left: 12px;
+    max-width: none;
+  }
+}

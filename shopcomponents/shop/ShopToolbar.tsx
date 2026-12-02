@@ -7,10 +7,14 @@ import type { SortOption } from "./ShopSidebar";
 
 type ShopToolbarProps = {
   selectedCategory: string;
+  selectedCategoryName?: string;
   searchQuery: string;
-  onSearchChange: (value: string) => void;
-  sortBy: SortOption;
-  onSortChange: (value: SortOption) => void;
+  setSearchQuery?: (value: string) => void;
+  onSearchChange?: (value: string) => void;
+  sortBy?: SortOption;
+  sortOption?: string;
+  setSortOption?: (value: string) => void;
+  onSortChange?: (value: SortOption) => void;
   productCount: number;
 };
 
@@ -27,20 +31,49 @@ const categoryTitles: Record<string, string> = {
 
 export default function ShopToolbar({
   selectedCategory,
+  selectedCategoryName,
   searchQuery,
+  setSearchQuery,
   onSearchChange,
   sortBy,
+  sortOption,
+  setSortOption,
   onSortChange,
   productCount,
 }: ShopToolbarProps) {
-  const heading = categoryTitles[selectedCategory] || "All Products";
+  const heading =
+    selectedCategoryName ||
+    categoryTitles[selectedCategory] ||
+    "All Products";
+
+  const currentSort = (sortOption || sortBy || "default") as SortOption;
+
+  const handleSearchChange = (value: string) => {
+    if (setSearchQuery) {
+      setSearchQuery(value);
+    } else {
+      onSearchChange?.(value);
+    }
+  };
+
+  const handleSortChange = (value: SortOption) => {
+    if (setSortOption) {
+      setSortOption(value);
+    } else {
+      onSortChange?.(value);
+    }
+  };
 
   return (
     <div className="shop-toolbar">
       <div className="shop-toolbar-top">
         <div className="shop-toolbar-heading">
-          <span className="shop-section-eyebrow">EXPLORE OUR COLLECTION</span>
+          <span className="shop-section-eyebrow">
+            EXPLORE OUR COLLECTION
+          </span>
+
           <h1>{heading}</h1>
+
           <p>
             Discover naturally sourced products for a healthier lifestyle.
           </p>
@@ -48,11 +81,12 @@ export default function ShopToolbar({
 
         <div className="shop-search-box">
           <span className="shop-search-icon">⌕</span>
+
           <input
             type="search"
             placeholder="Search products..."
             value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             aria-label="Search products"
           />
         </div>
@@ -68,8 +102,10 @@ export default function ShopToolbar({
 
           <select
             id="shop-sort"
-            value={sortBy}
-            onChange={(e) => onSortChange(e.target.value as SortOption)}
+            value={currentSort}
+            onChange={(e) =>
+              handleSortChange(e.target.value as SortOption)
+            }
           >
             <option value="default">Featured</option>
             <option value="price-asc">Price: Low to High</option>

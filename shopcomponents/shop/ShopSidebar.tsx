@@ -13,24 +13,16 @@ export type SortOption =
 export const DEFAULT_CATEGORY = "all";
 export const MAX_PRICE_LIMIT = 10000;
 
-export const categories = [
-  { name: "All Products", value: "all" },
-  { name: "A2 Gir Cow Ghee", value: "ghee" },
-  { name: "Honey", value: "honey" },
-  {
-    name: "Cold Pressed / Wood Pressed Oil",
-    value: "oil",
-  },
-  { name: "CTC & Floral Tea", value: "tea" },
-  { name: "Juice, Jams & Chutney", value: "juice" },
-  {
-    name: "Seeds, Spreads & Dryfruits",
-    value: "seeds",
-  },
-  { name: "Mithai", value: "mithai" },
-];
+export type ShopCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+};
 
 type ShopSidebarProps = {
+  categories: ShopCategory[];
+
   selectedCategory: string;
   onCategoryChange: (category: string) => void;
 
@@ -44,6 +36,7 @@ type ShopSidebarProps = {
 };
 
 export default function ShopSidebar({
+  categories,
   selectedCategory,
   onCategoryChange,
   maxPrice,
@@ -110,20 +103,35 @@ export default function ShopSidebar({
 
           <div className="category-list">
 
+            {/* ALL PRODUCTS */}
+            <button
+              type="button"
+              className={`category-item ${
+                selectedCategory === DEFAULT_CATEGORY
+                  ? "active"
+                  : ""
+              }`}
+              onClick={() => onCategoryChange(DEFAULT_CATEGORY)}
+              aria-pressed={
+                selectedCategory === DEFAULT_CATEGORY
+              }
+            >
+              All Products
+            </button>
+
+            {/* DYNAMIC CATEGORIES */}
             {categories.map((category) => (
               <button
-                key={category.value}
+                key={category.id}
                 type="button"
                 className={`category-item ${
-                  selectedCategory === category.value
+                  selectedCategory === category.slug
                     ? "active"
                     : ""
                 }`}
-                onClick={() =>
-                  onCategoryChange(category.value)
-                }
+                onClick={() => onCategoryChange(category.slug)}
                 aria-pressed={
-                  selectedCategory === category.value
+                  selectedCategory === category.slug
                 }
               >
                 {category.name}
@@ -146,7 +154,7 @@ export default function ShopSidebar({
             min="0"
             max={MAX_PRICE_LIMIT}
             step="100"
-            value={maxPrice}
+            value={Math.min(maxPrice, MAX_PRICE_LIMIT)}
             onChange={(e) =>
               onMaxPriceChange(Number(e.target.value))
             }

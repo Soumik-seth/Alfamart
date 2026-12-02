@@ -1,0 +1,338 @@
+
+/* ==============================
+   VERIFY OTP PAGE
+================================ */
+
+.verify-otp-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: linear-gradient(135deg, #f7f3e8 0%, #edf4e9 100%);
+  box-sizing: border-box;
+}
+
+/* Card */
+
+.verify-otp-card {
+  width: 100%;
+  max-width: 450px;
+  padding: 42px 38px;
+  background: #ffffff;
+  border: 1px solid rgba(36, 107, 59, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 15px 45px rgba(23, 75, 44, 0.10);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Logo */
+
+.verify-otp-logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  color: #246b3b;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.verify-otp-logo span {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  color: #777;
+}
+
+/* Icon */
+
+.verify-otp-icon {
+  width: 76px;
+  height: 76px;
+  margin: 32px auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #edf5ed;
+  font-size: 36px;
+}
+
+/* Heading */
+
+.verify-otp-card h1 {
+  margin: 0 0 12px;
+  color: #174b2c;
+  font-size: 29px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+/* Subtitle */
+
+.verify-otp-subtitle {
+  max-width: 340px;
+  margin: 0 auto 30px;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+/* Form */
+
+.verify-otp-field {
+  width: 100%;
+  text-align: left;
+}
+
+.verify-otp-field label {
+  display: block;
+  margin-bottom: 10px;
+  color: #333;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+/* OTP Input */
+
+.verify-otp-field input {
+  display: block;
+  width: 100%;
+  height: 58px;
+  padding: 10px 14px;
+  border: 1.5px solid #dedede;
+  border-radius: 11px;
+  outline: none;
+  background: #fcfcfc;
+  color: #174b2c;
+  font-family: inherit;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 12px;
+  text-align: center;
+  box-sizing: border-box;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.verify-otp-field input:focus {
+  border-color: #246b3b;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(36, 107, 59, 0.10);
+}
+
+.verify-otp-field input::placeholder {
+  color: #c5c5c5;
+  letter-spacing: 8px;
+  font-size: 20px;
+}
+
+/* Button */
+
+.verify-otp-card button {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 24px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #246b3b;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.2s ease,
+    box-shadow 0.25s ease;
+}
+
+.verify-otp-card button:hover:not(:disabled) {
+  background: #174b2c;
+  box-shadow: 0 6px 16px rgba(23, 75, 44, 0.18);
+  transform: translateY(-1px);
+}
+
+.verify-otp-card button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.verify-otp-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Error and Success */
+
+.verify-otp-error,
+.verify-otp-success {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.verify-otp-error {
+  color: #c62828;
+  background: #fff0f0;
+}
+
+.verify-otp-success {
+  color: #246b3b;
+  background: #edf7ee;
+}
+
+/* Back Link */
+
+.verify-otp-back {
+  display: inline-block;
+  margin-top: 25px;
+  color: #246b3b;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.verify-otp-back:hover {
+  color: #174b2c;
+  text-decoration: underline;
+}
+
+/* ==============================
+   TABLET RESPONSIVE
+================================ */
+
+@media (max-width: 768px) {
+  .verify-otp-page {
+    padding: 30px 18px;
+  }
+
+  .verify-otp-card {
+    max-width: 420px;
+    padding: 36px 30px;
+  }
+
+  .verify-otp-card h1 {
+    font-size: 26px;
+  }
+}
+
+/* ==============================
+   MOBILE RESPONSIVE
+================================ */
+
+@media (max-width: 480px) {
+  .verify-otp-page {
+    min-height: 100svh;
+    padding: 22px 15px;
+  }
+
+  .verify-otp-card {
+    max-width: 100%;
+    padding: 32px 22px;
+    border-radius: 16px;
+  }
+
+  .verify-otp-logo {
+    font-size: 24px;
+  }
+
+  .verify-otp-icon {
+    width: 66px;
+    height: 66px;
+    margin: 26px auto 17px;
+    font-size: 31px;
+  }
+
+  .verify-otp-card h1 {
+    font-size: 24px;
+  }
+
+  .verify-otp-subtitle {
+    margin-bottom: 25px;
+    font-size: 13px;
+  }
+
+  .verify-otp-field input {
+    height: 54px;
+    font-size: 23px;
+    letter-spacing: 10px;
+  }
+
+  .verify-otp-card button {
+    min-height: 51px;
+    font-size: 14px;
+  }
+}
+
+/* Small Mobile */
+
+@media (max-width: 360px) {
+  .verify-otp-card {
+    padding: 28px 17px;
+  }
+
+  .verify-otp-card h1 {
+    font-size: 22px;
+  }
+
+  .verify-otp-field input {
+    letter-spacing: 8px;
+  }
+}
+
+
+/* OTP Input Fix */
+
+.verify-otp-card form {
+  width: 100%;
+  text-align: left;
+}
+
+.verify-otp-card form label {
+  display: block !important;
+  width: 100%;
+  margin-bottom: 10px;
+  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.verify-otp-card form input {
+  display: block !important;
+  width: 100% !important;
+  height: 58px !important;
+  margin: 0 !important;
+  padding: 10px 14px !important;
+  border: 1.5px solid #dedede !important;
+  border-radius: 10px !important;
+  outline: none;
+  background: #fcfcfc !important;
+  color: #174b2c !important;
+  font-size: 25px !important;
+  font-weight: 700;
+  letter-spacing: 12px;
+  text-align: center;
+  box-sizing: border-box !important;
+}
+
+.verify-otp-card form input:focus {
+  border-color: #246b3b !important;
+  box-shadow: 0 0 0 4px rgba(36, 107, 59, 0.10);
+}
+
+.verify-otp-card form button {
+  display: block;
+  width: 100%;
+}
+

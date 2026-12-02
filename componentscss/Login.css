@@ -125,3 +125,22 @@
     font-size: 24px;
   }
 }
+.forgot-password-link {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
+  margin-bottom: 18px;
+}
+
+.forgot-password-link a {
+  color: #246b3b;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.forgot-password-link a:hover {
+  color: #174b2c;
+  text-decoration: underline;
+}

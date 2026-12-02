@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -45,10 +46,13 @@ export async function PATCH(
       name?: string;
       slug?: string;
       description?: string | null;
+      imageUrl?: string | null;
       isActive?: boolean;
+      showOnHomepage?: boolean;
       sortOrder?: number;
     } = {};
 
+    // Update category name and slug
     if (body.name !== undefined) {
       const name = String(body.name).trim();
 
@@ -89,10 +93,17 @@ export async function PATCH(
       data.slug = slug;
     }
 
+    // Update description
     if (body.description !== undefined) {
       data.description = String(body.description).trim() || null;
     }
 
+    // Update image URL
+    if (body.imageUrl !== undefined) {
+      data.imageUrl = String(body.imageUrl).trim() || null;
+    }
+
+    // Update active status (Shop availability)
     if (body.isActive !== undefined) {
       if (typeof body.isActive !== "boolean") {
         return NextResponse.json(
@@ -104,6 +115,19 @@ export async function PATCH(
       data.isActive = body.isActive;
     }
 
+    // Update Homepage visibility
+    if (body.showOnHomepage !== undefined) {
+      if (typeof body.showOnHomepage !== "boolean") {
+        return NextResponse.json(
+          { message: "Invalid homepage visibility status." },
+          { status: 400 }
+        );
+      }
+
+      data.showOnHomepage = body.showOnHomepage;
+    }
+
+    // Update display order
     if (body.sortOrder !== undefined) {
       const sortOrder = Number(body.sortOrder);
 

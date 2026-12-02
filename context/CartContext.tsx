@@ -18,9 +18,9 @@ export type CartItem = Product & {
 type CartContextType = {
   cartItems: CartItem[];
   addToCart: (product: Product) => void;
-  removeFromCart: (productId: number) => void;
-  increaseQuantity: (productId: number) => void;
-  decreaseQuantity: (productId: number) => void;
+  removeFromCart: (productId: string) => void;
+  increaseQuantity: (productId: string) => void;
+  decreaseQuantity: (productId: string) => void;
   clearCart: () => void;
   cartCount: number;
   cartTotal: number;
@@ -45,7 +45,11 @@ export function CartProvider({
         const savedCart = localStorage.getItem("alfamart-cart");
 
         if (savedCart) {
-          setCartItems(JSON.parse(savedCart));
+          const parsedCart = JSON.parse(savedCart);
+
+          if (Array.isArray(parsedCart)) {
+            setCartItems(parsedCart);
+          }
         }
       } catch (error) {
         console.error("Unable to load cart:", error);
@@ -99,14 +103,14 @@ export function CartProvider({
   };
 
   // REMOVE PRODUCT
-  const removeFromCart = (productId: number) => {
+  const removeFromCart = (productId: string) => {
     setCartItems((prevItems) =>
       prevItems.filter((item) => item.id !== productId)
     );
   };
 
   // INCREASE QUANTITY
-  const increaseQuantity = (productId: number) => {
+  const increaseQuantity = (productId: string) => {
     setCartItems((prevItems) =>
       prevItems.map((item) =>
         item.id === productId &&
@@ -118,7 +122,7 @@ export function CartProvider({
   };
 
   // DECREASE QUANTITY
-  const decreaseQuantity = (productId: number) => {
+  const decreaseQuantity = (productId: string) => {
     setCartItems((prevItems) =>
       prevItems
         .map((item) =>

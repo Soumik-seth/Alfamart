@@ -1,0 +1,264 @@
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  color: #243528;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.header p,
+.sectionHeader p {
+  color: #778078;
+  margin: 7px 0 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.statCard,
+.card {
+  background: #fff;
+  border: 1px solid #e8eee7;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.statCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.statCard span {
+  color: #778078;
+  font-size: 14px;
+}
+
+.statCard strong {
+  color: #246b3b;
+  font-size: 27px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.sectionHeader h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.formGrid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.formGrid input,
+.pincodeForm input,
+.searchBox input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dce5dc;
+  border-radius: 8px;
+  outline: none;
+  font: inherit;
+}
+
+.formGrid input:focus,
+.pincodeForm input:focus,
+.searchBox input:focus {
+  border-color: #246b3b;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: #246b3b;
+}
+
+.primaryButton {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  background: #246b3b;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.primaryButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pincodeForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 12px;
+}
+
+.searchBox {
+  max-width: 420px;
+  width: 100%;
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th,
+.table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #edf0ed;
+  font-size: 14px;
+}
+
+.table th {
+  background: #f7f3e8;
+  font-weight: 600;
+}
+
+.active,
+.inactive {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.active {
+  background: #e5f4e9;
+  color: #246b3b;
+}
+
+.inactive {
+  background: #f2eeee;
+  color: #777;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions button,
+.pagination button {
+  padding: 7px 10px;
+  border: 1px solid #dce5dc;
+  background: white;
+  color: #246b3b;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.actions .deleteButton {
+  color: #c0392b;
+  border-color: #f0d4d1;
+}
+
+.empty {
+  text-align: center;
+  color: #888;
+  padding: 30px !important;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 15px;
+  font-size: 13px;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.message {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #eaf5eb;
+  color: #246b3b;
+}
+
+.message button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.loading {
+  padding: 30px;
+  color: #246b3b;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 15px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .pincodeForm {
+    grid-template-columns: 1fr;
+  }
+
+  .pincodeForm .primaryButton {
+    width: 100%;
+  }
+
+  .pagination {
+    justify-content: center;
+  }
+}

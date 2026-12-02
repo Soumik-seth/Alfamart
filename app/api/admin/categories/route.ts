@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -60,6 +61,7 @@ export async function POST(request: NextRequest) {
 
     const name = String(body.name || "").trim();
     const description = String(body.description || "").trim();
+    const imageUrl = String(body.imageUrl || "").trim();
     const sortOrder = Number(body.sortOrder ?? 0);
     const isActive = body.isActive !== false;
 
@@ -105,8 +107,10 @@ export async function POST(request: NextRequest) {
         name,
         slug,
         description: description || null,
+        imageUrl: imageUrl || null,
         sortOrder,
         isActive,
+        showOnHomepage: true,
       },
     });
 

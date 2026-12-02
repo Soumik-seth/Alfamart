@@ -1,261 +1,295 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-import ShopBreadcrumb from "@/shopcomponents/shop/ShopBreadcrumb";
-
-import ShopSidebar, {
-  DEFAULT_CATEGORY,
-  MAX_PRICE_LIMIT,
-  type SortOption,
-} from "@/shopcomponents/shop/ShopSidebar";
-
-import ShopToolbar from "@/shopcomponents/shop/ShopToolbar";
-import ProductGrid from "@/shopcomponents/shop/ProductGrid";
-import ShopPromoBanner from "@/shopcomponents/shop/ShopPromoBanner";
+import ShopBreadcrumb from "../../shopcomponents/shop/ShopBreadcrumb";
+import ShopSidebar from "../../shopcomponents/shop/ShopSidebar";
+import ShopToolbar from "../../shopcomponents/shop/ShopToolbar";
+import ProductGrid from "../../shopcomponents/shop/ProductGrid";
+import ShopPromoBanner from "../../shopcomponents/shop/ShopPromoBanner";
 
 import "../../shopcomponentscss/shop/ShopPage.css";
 
-// PRODUCT TYPE
 export type Product = {
-  id: number;
+  id: string;
   name: string;
+  slug: string;
+  description: string;
   image: string;
   category: string;
+  categorySlug: string;
+  categoryId: string;
   weight: string;
   price: number;
-  originalPrice: number;
+  originalPrice: number | null;
+  discount: number;
   stock: number;
-  badge?: string;
 };
 
-// DEMO PRODUCT DATA
-// Later, replace this array with products from Neon Database.
+export type ShopCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+};
 
-const products: Product[] = [
-  {
-    id: 1,
-    name: "A2 Gir Cow Ghee",
-    image: "/images/gee.png",
-    category: "ghee",
-    weight: "500 gm",
-    price: 799,
-    originalPrice: 899,
-    stock: 10,
-    badge: "Bestseller",
-  },
-  {
-    id: 2,
-    name: "Pure Natural Honey",
-    image: "/images/honey.png",
-    category: "honey",
-    weight: "250 gm",
-    price: 299,
-    originalPrice: 349,
-    stock: 15,
-    badge: "New",
-  },
-  {
-    id: 3,
-    name: "Wood Pressed Oil",
-    image: "/images/oil.png",
-    category: "oil",
-    weight: "1 Litre",
-    price: 499,
-    originalPrice: 599,
-    stock: 8,
-  },
-  {
-    id: 4,
-    name: "Premium Floral Tea",
-    image: "/images/tea.png",
-    category: "tea",
-    weight: "100 gm",
-    price: 349,
-    originalPrice: 399,
-    stock: 12,
-    badge: "Premium",
-  },
-  {
-    id: 5,
-    name: "Natural Fruit Juice",
-    image: "/images/juice.png",
-    category: "juice",
-    weight: "300 ml",
-    price: 199,
-    originalPrice: 249,
-    stock: 0,
-  },
-  {
-    id: 6,
-    name: "Seeds & Dry Fruits",
-    image: "/images/seeds.png",
-    category: "seeds",
-    weight: "250 gm",
-    price: 399,
-    originalPrice: 449,
-    stock: 20,
-  },
-  {
-    id: 7,
-    name: "Traditional Mithai",
-    image: "/images/mithi.png",
-    category: "mithai",
-    weight: "500 gm",
-    price: 450,
-    originalPrice: 500,
-    stock: 7,
-  },
-];
+type ShopApiResponse = {
+  products: Product[];
+  categories: ShopCategory[];
+};
+
+const DEFAULT_CATEGORY = "all";
 
 export default function ShopPage() {
-  // FILTER STATES
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<ShopCategory[]>([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [selectedCategory, setSelectedCategory] =
     useState(DEFAULT_CATEGORY);
 
-  const [maxPrice, setMaxPrice] =
-    useState(MAX_PRICE_LIMIT);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [maxPrice, setMaxPrice] = useState(10000);
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [sortOption, setSortOption] = useState("default");
 
-  const [inStockOnly, setInStockOnly] =
-    useState(false);
+  // Fetch products and categories from database
+  useEffect(() => {
+    const fetchShopData = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-  const [searchQuery, setSearchQuery] =
-    useState("");
+        const response = await fetch("/api/shop", {
+          method: "GET",
+          cache: "no-store",
+        });
 
-  const [sortBy, setSortBy] =
-    useState<SortOption>("default");
+        if (!response.ok) {
+          throw new Error("Failed to load shop data.");
+        }
 
-  // CLEAR ALL FILTERS
+        const data: ShopApiResponse = await response.json();
 
-  const clearFilters = () => {
-    setSelectedCategory(DEFAULT_CATEGORY);
-    setMaxPrice(MAX_PRICE_LIMIT);
-    setInStockOnly(false);
-    setSearchQuery("");
-    setSortBy("default");
-  };
+        setProducts(data.products || []);
+        setCategories(data.categories || []);
 
-  // FILTER AND SORT PRODUCTS
+        const highestPrice = Math.max(
+          10000,
+          ...(data.products || []).map((product) => product.price)
+        );
 
+        setMaxPrice(highestPrice);
+      } catch (err) {
+        console.error("Shop fetch error:", err);
+        setError("Unable to load products. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchShopData();
+  }, []);
+
+  // Filter and sort products
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
-    // CATEGORY FILTER
+    // Category filter
     if (selectedCategory !== DEFAULT_CATEGORY) {
       result = result.filter(
-        (product) => product.category === selectedCategory
+        (product) => product.categorySlug === selectedCategory
       );
     }
 
-    // PRICE FILTER
+    // Search filter
+    if (searchQuery.trim()) {
+      const search = searchQuery.toLowerCase().trim();
+
+      result = result.filter(
+        (product) =>
+          product.name.toLowerCase().includes(search) ||
+          product.category.toLowerCase().includes(search) ||
+          product.weight.toLowerCase().includes(search) ||
+          product.description.toLowerCase().includes(search)
+      );
+    }
+
+    // Price filter
     result = result.filter(
       (product) => product.price <= maxPrice
     );
 
-    // STOCK FILTER
+    // Stock filter
     if (inStockOnly) {
       result = result.filter(
         (product) => product.stock > 0
       );
     }
 
-    // SEARCH FILTER
-    if (searchQuery.trim()) {
-      const query = searchQuery.trim().toLowerCase();
+    // Sorting
+    switch (sortOption) {
+      case "price-low":
+        result.sort((a, b) => a.price - b.price);
+        break;
 
-      result = result.filter(
-        (product) =>
-          product.name.toLowerCase().includes(query) ||
-          product.category.toLowerCase().includes(query) ||
-          product.weight.toLowerCase().includes(query)
-      );
-    }
+      case "price-high":
+        result.sort((a, b) => b.price - a.price);
+        break;
 
-    // SORT PRODUCTS
-    if (sortBy === "price-asc") {
-      result.sort((a, b) => a.price - b.price);
-    }
+      case "name-asc":
+        result.sort((a, b) =>
+          a.name.localeCompare(b.name)
+        );
+        break;
 
-    if (sortBy === "price-desc") {
-      result.sort((a, b) => b.price - a.price);
-    }
+      case "name-desc":
+        result.sort((a, b) =>
+          b.name.localeCompare(a.name)
+        );
+        break;
 
-    if (sortBy === "name-asc") {
-      result.sort((a, b) =>
-        a.name.localeCompare(b.name)
-      );
+      case "newest":
+        // API returns newest products first.
+        break;
+
+      default:
+        break;
     }
 
     return result;
   }, [
+    products,
     selectedCategory,
+    searchQuery,
     maxPrice,
     inStockOnly,
-    searchQuery,
-    sortBy,
+    sortOption,
   ]);
 
-  // SHOP PAGE UI
+  // Selected category heading
+  const selectedCategoryName =
+    selectedCategory === DEFAULT_CATEGORY
+      ? "All Products"
+      : categories.find(
+          (category) => category.slug === selectedCategory
+        )?.name || "All Products";
+
+  // Clear all filters
+  const resetFilters = () => {
+    setSelectedCategory(DEFAULT_CATEGORY);
+    setSearchQuery("");
+    setInStockOnly(false);
+    setSortOption("default");
+
+    const highestPrice = Math.max(
+      10000,
+      ...products.map((product) => product.price)
+    );
+
+    setMaxPrice(highestPrice);
+  };
 
   return (
-    <main className="shop-page">
-
-      {/* NAVBAR */}
+    <>
       <Navbar />
 
-      {/* SHOP CONTAINER */}
-      <div className="shop-page-container">
+      <main className="shop-page">
 
-        {/* BREADCRUMB */}
         <ShopBreadcrumb />
 
         <div className="shop-layout">
 
-          {/* LEFT SIDEBAR */}
+          {/* SIDEBAR */}
           <ShopSidebar
+            categories={categories}
             selectedCategory={selectedCategory}
             onCategoryChange={setSelectedCategory}
             maxPrice={maxPrice}
             onMaxPriceChange={setMaxPrice}
             inStockOnly={inStockOnly}
             onInStockChange={setInStockOnly}
-            onClearFilters={clearFilters}
+            onClearFilters={resetFilters}
           />
 
-          {/* RIGHT PRODUCT SECTION */}
+          {/* MAIN SHOP CONTENT */}
           <section className="shop-main">
 
-            {/* TOOLBAR */}
             <ShopToolbar
               selectedCategory={selectedCategory}
+              selectedCategoryName={selectedCategoryName}
               searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              sortBy={sortBy}
-              onSortChange={setSortBy}
+              setSearchQuery={setSearchQuery}
+              sortOption={sortOption}
+              setSortOption={setSortOption}
               productCount={filteredProducts.length}
             />
 
-            {/* PRODUCT GRID */}
-            <ProductGrid
-              products={filteredProducts}
-            />
+            {/* LOADING */}
+            {loading && (
+              <div className="shop-loading">
+                <p>Loading products...</p>
+              </div>
+            )}
+
+            {/* ERROR */}
+            {!loading && error && (
+              <div className="shop-error">
+                <p>{error}</p>
+
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                >
+                  Try Again
+                </button>
+              </div>
+            )}
+
+            {/* PRODUCTS */}
+            {!loading &&
+              !error &&
+              filteredProducts.length > 0 && (
+                <ProductGrid
+                  products={filteredProducts}
+                />
+              )}
+
+            {/* EMPTY PRODUCTS */}
+            {!loading &&
+              !error &&
+              filteredProducts.length === 0 && (
+                <div className="shop-empty">
+                  <h3>No products found</h3>
+
+                  <p>
+                    No products match your selected filters.
+                    Try changing your search or filters.
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                  >
+                    Clear Filters
+                  </button>
+                </div>
+              )}
 
           </section>
-
         </div>
-      </div>
 
-      {/* PROMOTIONAL BANNER */}
-      <ShopPromoBanner />
+        <ShopPromoBanner />
 
-      {/* FOOTER */}
+      </main>
+
       <Footer />
-
-    </main>
+    </>
   );
 }

@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../app/generated/prisma"
@@ -42,6 +43,12 @@ enum DiscountType {
   FIXED
 }
 
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 // =========================
 // USER
 // =========================
@@ -53,7 +60,8 @@ model User {
   passwordHash String
   role         UserRole @default(CUSTOMER)
 
-  orders Order[]
+  orders  Order[]
+  reviews Review[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -72,8 +80,9 @@ model Category {
   description String? @db.Text
   imageUrl    String?
 
-  isActive  Boolean @default(true)
-  sortOrder Int     @default(0)
+  isActive       Boolean @default(true)
+  showOnHomepage Boolean @default(true)
+  sortOrder      Int     @default(0)
 
   products Product[]
 
@@ -81,6 +90,7 @@ model Category {
   updatedAt DateTime @updatedAt
 
   @@index([isActive])
+  @@index([showOnHomepage])
   @@index([sortOrder])
 }
 
@@ -114,9 +124,11 @@ model Product {
   isFeatured Boolean @default(false)
 
   orderItems OrderItem[]
+  reviews    Review[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  giftHamperItems GiftHamperItem[]
 
   @@index([categoryId])
   @@index([isActive])
@@ -208,11 +220,9 @@ model Order {
   discount       Decimal @default(0) @db.Decimal(10, 2)
   totalAmount    Decimal @db.Decimal(10, 2)
 
-  // Coupon relation
   couponId String?
   coupon   Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
 
-  // Customer delivery details
   customerName  String
   customerEmail String
   customerPhone String
@@ -221,7 +231,6 @@ model Order {
   state         String
   pincode       String
 
-  // Razorpay details
   razorpayOrderId   String?
   razorpayPaymentId String?
 
@@ -264,4 +273,148 @@ model OrderItem {
 
   @@index([orderId])
   @@index([productId])
+}
+
+// =========================
+// GIFT HAMPER
+// =========================
+
+model GiftHamper {
+  id             String           @id @default(cuid())
+  name           String
+  slug           String           @unique
+  description    String
+  price          Decimal          @db.Decimal(10, 2)
+  compareAtPrice Decimal?         @db.Decimal(10, 2)
+  imageUrl       String
+  imagePublicId  String?
+  stock          Int              @default(0)
+  isActive       Boolean          @default(true)
+  isFeatured     Boolean          @default(false)
+  items          GiftHamperItem[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([isActive])
+  @@index([isFeatured])
+}
+
+model GiftHamperItem {
+  id        String     @id @default(cuid())
+  hamperId  String
+  productId String
+  quantity  Int        @default(1)
+  hamper    GiftHamper @relation(fields: [hamperId], references: [id], onDelete: Cascade)
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([hamperId, productId])
+  @@index([productId])
+}
+
+// =========================
+// SHIPPING SETTINGS
+// =========================
+
+model ShippingSettings {
+  id                     String  @id @default("default")
+  standardShippingCharge Decimal @default(50) @db.Decimal(10, 2)
+  freeShippingMinAmount  Decimal @default(999) @db.Decimal(10, 2)
+
+  isShippingEnabled Boolean @default(true)
+
+  estimatedMinDays Int @default(3)
+  estimatedMaxDays Int @default(7)
+
+  updatedAt DateTime @updatedAt
+}
+
+// =========================
+// SERVICEABLE PINCODES
+// =========================
+
+model ServiceablePincode {
+  id      String  @id @default(cuid())
+  pincode String  @unique
+  city    String?
+  state   String?
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+// =========================
+// PRODUCT REVIEWS
+// =========================
+
+model Review {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  rating  Int
+  title   String?
+  comment String @db.Text
+
+  status ReviewStatus @default(PENDING)
+
+  adminReply String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// =========================
+// POLICY MANAGEMENT
+// =========================
+
+enum PolicyStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Policy {
+  id      String @id @default(cuid())
+  title   String
+  slug    String @unique
+  content String @db.Text
+
+  status      PolicyStatus @default(DRAFT)
+  publishedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([updatedAt])
+}
+// =========================
+// PASSWORD RESET OTP
+// =========================
+
+model PasswordResetOtp {
+  id        String    @id @default(cuid())
+  email     String
+  otpHash   String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  usedAt    DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+  @@index([expiresAt])
 }

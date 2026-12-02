@@ -52,6 +52,7 @@ export default function LoginPage() {
       }
 
       router.refresh();
+
     } catch (error) {
       console.error("Login error:", error);
       setError("Something went wrong. Please try again.");
@@ -72,6 +73,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleLogin}>
 
+            {/* Email */}
             <div className="login-form-group">
               <label htmlFor="email">Email Address</label>
 
@@ -86,6 +88,7 @@ export default function LoginPage() {
               />
             </div>
 
+            {/* Password */}
             <div className="login-form-group">
               <label htmlFor="password">Password</label>
 
@@ -100,12 +103,21 @@ export default function LoginPage() {
               />
             </div>
 
+            {/* Forgot Password */}
+            <div className="forgot-password-link">
+              <Link href="/forgot-password">
+                Forgot Password?
+              </Link>
+            </div>
+
+            {/* Error Message */}
             {error && (
               <p className="login-error">
                 {error}
               </p>
             )}
 
+            {/* Login Button */}
             <button
               type="submit"
               className="login-button"
@@ -116,6 +128,7 @@ export default function LoginPage() {
 
           </form>
 
+          {/* Register Link */}
           <div className="login-footer">
             <p>
               Don&apos;t have an account?{" "}

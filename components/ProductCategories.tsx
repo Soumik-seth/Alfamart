@@ -1,26 +1,55 @@
+
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import "../componentscss/Categories.css";
 
-const categories = [
-  { name: "A2 Gir Cow Ghee", image: "/images/gee.png", slug: "ghee" },
-  { name: "Honey", image: "/images/honey.png", slug: "honey" },
-  { name: "Cold Pressed / Wood Pressed Oil", image: "/images/oil.png", slug: "oil" },
-  { name: "CTC & Floral Tea", image: "/images/tea.png", slug: "tea" },
-  { name: "Juice, Jams & Chutney", image: "/images/juice.png", slug: "juice-jams-chutney" },
-  { name: "Seeds, Spreads & Dryfruits", image: "/images/seeds.png", slug: "seeds-dryfruits" },
-  { name: "Mithai", image: "/images/mithi.png", slug: "mithai" },
-];
+type Category = {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+  sortOrder: number;
+};
 
 export default function ProductCategories() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
   const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const cards = gridRef.current?.querySelectorAll<HTMLElement>(".category-card");
-    if (!cards) return;
+    async function fetchCategories() {
+      try {
+        const response = await fetch("/api/homepage/categories");
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch categories");
+        }
+
+        const data = await response.json();
+        setCategories(data.categories || []);
+      } catch (error) {
+        console.error("Categories fetch error:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    const cards =
+      gridRef.current?.querySelectorAll<HTMLElement>(".category-card");
+
+    if (!cards?.length) return;
+
+    if (!("IntersectionObserver" in window)) {
+      cards.forEach((card) => card.classList.add("is-visible"));
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -37,12 +66,33 @@ export default function ProductCategories() {
     cards.forEach((card) => observer.observe(card));
 
     return () => observer.disconnect();
-  }, []);
+  }, [categories]);
+
+  if (loading) {
+    return (
+      <section className="categories-section">
+        <div className="categories-container">
+          <div className="categories-heading">
+            <span className="categories-subtitle">
+              EXPLORE OUR COLLECTION
+            </span>
+            <h2>
+              Shop By <span>Categories</span>
+            </h2>
+          </div>
+          <p style={{ textAlign: "center" }}>
+            Loading categories...
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  if (categories.length === 0) return null;
 
   return (
     <section className="categories-section">
       <div className="categories-container">
-
         <div className="categories-heading">
           <span className="categories-subtitle">
             EXPLORE OUR COLLECTION
@@ -61,25 +111,30 @@ export default function ProductCategories() {
         <div className="categories-grid" ref={gridRef}>
           {categories.map((category) => (
             <Link
-              href={`/shop?category=${category.slug}`}
-              key={category.slug}
+              href={`/shop?category=${encodeURIComponent(category.slug)}`}
+              key={category.id}
               className="category-card"
             >
               <div className="category-image">
-                <Image
-                  src={category.image}
-                  alt={category.name}
-                  fill
-                  sizes="(max-width: 600px) 45vw, (max-width: 900px) 30vw, 22vw"
-                  className="category-img"
-                />
+                {category.imageUrl ? (
+                  <Image
+                    src={category.imageUrl}
+                    alt={category.name}
+                    fill
+                    sizes="(max-width: 600px) 45vw, (max-width: 900px) 30vw, 22vw"
+                    className="category-img"
+                  />
+                ) : (
+                  <div className="category-no-image">
+                    No Image
+                  </div>
+                )}
               </div>
 
               <h3>{category.name}</h3>
             </Link>
           ))}
         </div>
-
       </div>
     </section>
   );

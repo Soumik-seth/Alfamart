@@ -1,0 +1,289 @@
+
+.container {
+  width: 100%;
+  padding: 24px;
+  color: #263b2c;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  margin: 0 0 7px;
+  font-size: 26px;
+  color: #174b2c;
+}
+
+.header p {
+  margin: 0;
+  color: #718071;
+  font-size: 14px;
+}
+
+.refreshButton {
+  border: 1px solid #246b3b;
+  background: white;
+  color: #246b3b;
+  padding: 10px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.info {
+  background: #edf5e9;
+  color: #246b3b;
+  border: 1px solid #d6e8d0;
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 13px;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.error,
+.success {
+  padding: 12px 15px;
+  border-radius: 7px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.error {
+  background: #fce9e7;
+  color: #b42318;
+}
+
+.success {
+  background: #eaf6ed;
+  color: #246b3b;
+}
+
+.message,
+.empty {
+  padding: 40px 20px;
+  text-align: center;
+  background: white;
+  border: 1px solid #e7e1d2;
+  border-radius: 10px;
+  color: #718071;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.categoryCard {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 22px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e7e1d2;
+  border-radius: 10px;
+}
+
+.imageSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.image,
+.imagePlaceholder {
+  width: 145px;
+  height: 125px;
+  border-radius: 9px;
+  object-fit: cover;
+  border: 1px solid #e7e1d2;
+}
+
+.imagePlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf3e9;
+  font-size: 38px;
+}
+
+.uploadButton {
+  padding: 8px 13px;
+  border-radius: 6px;
+  background: #edf5e9;
+  color: #246b3b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fileName {
+  color: #246b3b;
+  font-size: 11px;
+}
+
+.details {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #405544;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #deded5;
+  border-radius: 6px;
+  outline: none;
+  font-size: 14px;
+}
+
+.field input:focus {
+  border-color: #246b3b;
+}
+
+.statusRow,
+.bottomRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.statusRow strong {
+  display: block;
+  font-size: 13px;
+}
+
+.statusRow small {
+  display: block;
+  margin-top: 4px;
+  color: #718071;
+  font-size: 12px;
+}
+
+.visibleButton,
+.hiddenButton {
+  min-width: 90px;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.visibleButton {
+  background: #e6f3e8;
+  color: #246b3b;
+}
+
+.hiddenButton {
+  background: #fce9e7;
+  color: #b42318;
+}
+
+.bottomRow {
+  padding-top: 12px;
+  border-top: 1px solid #eeeae0;
+}
+
+.active,
+.inactive {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.active {
+  color: #246b3b;
+}
+
+.inactive {
+  color: #b42318;
+}
+
+.saveButton {
+  padding: 10px 17px;
+  border: none;
+  border-radius: 6px;
+  background: #246b3b;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saveButton:hover {
+  background: #174b2c;
+}
+
+.saveButton:disabled,
+.refreshButton:disabled,
+.visibleButton:disabled,
+.hiddenButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .container {
+    padding: 14px;
+  }
+
+  .header {
+    align-items: flex-start;
+  }
+
+  .header h1 {
+    font-size: 21px;
+  }
+
+  .categoryCard {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .imageSection {
+    align-items: flex-start;
+  }
+
+  .image,
+  .imagePlaceholder {
+    width: 120px;
+    height: 105px;
+  }
+
+  .statusRow,
+  .bottomRow {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 400px) {
+  .statusRow,
+  .bottomRow {
+    flex-direction: column;
+  }
+
+  .saveButton {
+    width: 100%;
+  }
+}
