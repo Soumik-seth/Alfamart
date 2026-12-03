@@ -1,4 +1,3 @@
-
 "use client";
 
 import "../componentscss/Navbar.css";
@@ -14,6 +13,7 @@ import {
   Menu,
   X,
   Package,
+  MapPin,
   LogOut,
   ChevronDown,
 } from "lucide-react";
@@ -173,11 +173,7 @@ export default function Navbar() {
                     <UserRound />
                     <ChevronDown
                       size={15}
-                      className={
-                        accountOpen
-                          ? "account-chevron active"
-                          : "account-chevron"
-                      }
+                      className={accountOpen ? "account-chevron active" : "account-chevron"}
                     />
                   </button>
 
@@ -210,6 +206,14 @@ export default function Navbar() {
                       >
                         <UserRound size={18} />
                         <span>My Account</span>
+                      </Link>
+
+                      <Link
+                        href="/my-addresses"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        <MapPin size={18} />
+                        <span>My Addresses</span>
                       </Link>
 
                       <div className="account-dropdown-divider" />
@@ -250,7 +254,6 @@ export default function Navbar() {
               </Link>
             </div>
 
-            {/* MOBILE MENU BUTTON */}
             <button
               className="mobile-menu-btn"
               onClick={() => setMenuOpen(true)}
@@ -285,7 +288,6 @@ export default function Navbar() {
               </button>
             </div>
 
-            {/* MOBILE NAV LINKS */}
             <div className="drawer-links">
               <Link href="/" onClick={closeMenu}>
                 Home
@@ -300,7 +302,6 @@ export default function Navbar() {
               </Link>
             </div>
 
-            {/* MOBILE ACTIONS */}
             <div className="drawer-actions">
               <Link href="/shop" onClick={closeMenu}>
                 <Search />
@@ -328,6 +329,11 @@ export default function Navbar() {
                   <Link href="/my-account" onClick={closeMenu}>
                     <UserRound />
                     <span>My Account</span>
+                  </Link>
+
+                  <Link href="/my-addresses" onClick={closeMenu}>
+                    <MapPin />
+                    <span>My Addresses</span>
                   </Link>
 
                   <button
