@@ -4,8 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { getUserFromToken, COOKIE_NAME } from "@/lib/auth";
 
 export async function GET(request: NextRequest) {
+  // Keep request-specific access outside the try/catch.
+  const token = request.cookies.get(COOKIE_NAME)?.value;
+
   try {
-    const token = request.cookies.get(COOKIE_NAME)?.value;
     const user = await getUserFromToken(token);
 
     if (!user) {

@@ -46,9 +46,18 @@ export default function LoginPage() {
 
       // Redirect according to user role
       if (data.user.role === "ADMIN") {
-        router.push("/admin/dashboard");
+        router.replace("/admin/dashboard");
       } else {
-        router.push("/");
+        const params = new URLSearchParams(window.location.search);
+        const nextPath = params.get("next");
+
+        // Prevent external redirects
+        const safeNextPath =
+          nextPath?.startsWith("/") && !nextPath.startsWith("//")
+            ? nextPath
+            : "/";
+
+        router.replace(safeNextPath);
       }
 
       router.refresh();
@@ -73,7 +82,6 @@ export default function LoginPage() {
 
           <form onSubmit={handleLogin}>
 
-            {/* Email */}
             <div className="login-form-group">
               <label htmlFor="email">Email Address</label>
 
@@ -88,7 +96,6 @@ export default function LoginPage() {
               />
             </div>
 
-            {/* Password */}
             <div className="login-form-group">
               <label htmlFor="password">Password</label>
 
@@ -103,21 +110,18 @@ export default function LoginPage() {
               />
             </div>
 
-            {/* Forgot Password */}
             <div className="forgot-password-link">
               <Link href="/forgot-password">
                 Forgot Password?
               </Link>
             </div>
 
-            {/* Error Message */}
             {error && (
               <p className="login-error">
                 {error}
               </p>
             )}
 
-            {/* Login Button */}
             <button
               type="submit"
               className="login-button"
@@ -128,7 +132,6 @@ export default function LoginPage() {
 
           </form>
 
-          {/* Register Link */}
           <div className="login-footer">
             <p>
               Don&apos;t have an account?{" "}

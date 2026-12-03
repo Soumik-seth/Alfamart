@@ -1,7 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Minus,
@@ -18,6 +20,8 @@ import { useCart } from "@/context/CartContext";
 import "../../cartcomponentscss/CartPage.css";
 
 export default function CartPage() {
+  const router = useRouter();
+
   const {
     cartItems,
     increaseQuantity,
@@ -29,8 +33,32 @@ export default function CartPage() {
   const formatPrice = (price: number) =>
     `₹${price.toLocaleString("en-IN")}`;
 
+  // Handle category whether it is a string or an object
+  const getCategoryName = (category: unknown): string => {
+    if (typeof category === "string") {
+      return category;
+    }
+
+    if (
+      category &&
+      typeof category === "object" &&
+      "name" in category &&
+      typeof category.name === "string"
+    ) {
+      return category.name;
+    }
+
+    return "";
+  };
+
+  // Proceed to checkout
   const handleCheckout = () => {
-    alert("Checkout and payment integration will be added next.");
+    if (cartItems.length === 0) {
+      alert("Your cart is empty.");
+      return;
+    }
+
+    router.push("/checkout");
   };
 
   return (
@@ -81,6 +109,7 @@ export default function CartPage() {
             <section className="cart-items-section">
               <div className="cart-items-header">
                 <h2>Your Items</h2>
+
                 <span>
                   {cartItems.reduce(
                     (total, item) => total + item.quantity,
@@ -105,12 +134,14 @@ export default function CartPage() {
                     <div className="cart-item-details">
                       <div className="cart-item-info">
                         <span className="cart-item-category">
-                          {item.category}
+                          {getCategoryName(item.category)}
                         </span>
 
                         <h3>{item.name}</h3>
 
-                        <p className="cart-item-weight">{item.weight}</p>
+                        <p className="cart-item-weight">
+                          {item.weight}
+                        </p>
 
                         <strong className="cart-item-price">
                           {formatPrice(item.price)}
@@ -151,6 +182,7 @@ export default function CartPage() {
 
                       <div className="cart-item-subtotal">
                         <span>Subtotal</span>
+
                         <strong>
                           {formatPrice(item.price * item.quantity)}
                         </strong>
@@ -160,7 +192,10 @@ export default function CartPage() {
                 ))}
               </div>
 
-              <Link href="/shop" className="continue-shopping-bottom">
+              <Link
+                href="/shop"
+                className="continue-shopping-bottom"
+              >
                 <ArrowLeft size={17} />
                 Continue Shopping
               </Link>
@@ -176,6 +211,7 @@ export default function CartPage() {
 
               <div className="summary-row">
                 <span>Shipping</span>
+
                 <span className="shipping-note">
                   Calculated at checkout
                 </span>
@@ -189,7 +225,8 @@ export default function CartPage() {
               </div>
 
               <p className="summary-tax-note">
-                Shipping charges, if applicable, will be calculated at checkout.
+                Shipping charges, if applicable, will be calculated at
+                checkout.
               </p>
 
               <button
@@ -207,6 +244,7 @@ export default function CartPage() {
 
               <div className="cart-benefit">
                 <ShoppingBag size={20} />
+
                 <div>
                   <strong>Thoughtfully Selected</strong>
                   <p>Natural products for everyday living.</p>

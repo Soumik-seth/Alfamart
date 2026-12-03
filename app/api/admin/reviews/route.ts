@@ -3,9 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { COOKIE_NAME, getUserFromToken } from "@/lib/auth";
 
-async function checkAdmin(request: NextRequest) {
-  const token = request.cookies.get(COOKIE_NAME)?.value;
-
+async function checkAdmin(token?: string) {
   if (!token) return null;
 
   const user = await getUserFromToken(token);
@@ -16,8 +14,10 @@ async function checkAdmin(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  const token = request.cookies.get(COOKIE_NAME)?.value;
+
   try {
-    const admin = await checkAdmin(request);
+    const admin = await checkAdmin(token);
 
     if (!admin) {
       return NextResponse.json(
@@ -53,8 +53,12 @@ export async function GET(request: NextRequest) {
         prisma.review.findMany({
           where,
           include: {
-            user: { select: { id: true, name: true, email: true } },
-            product: { select: { id: true, name: true, images: true } },
+            user: {
+              select: { id: true, name: true, email: true },
+            },
+            product: {
+              select: { id: true, name: true, images: true },
+            },
           },
           orderBy: { createdAt: "desc" },
           skip: (page - 1) * limit,
@@ -75,10 +79,16 @@ export async function GET(request: NextRequest) {
         total,
         totalPages: Math.ceil(total / limit),
       },
-      stats: { pending, approved, rejected, total: pending + approved + rejected },
+      stats: {
+        pending,
+        approved,
+        rejected,
+        total: pending + approved + rejected,
+      },
     });
   } catch (error) {
     console.error("Admin reviews GET error:", error);
+
     return NextResponse.json(
       { success: false, message: "Failed to fetch reviews" },
       { status: 500 }

@@ -4,16 +4,16 @@ import { jwtVerify } from "jose";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
+  const token = request.cookies.get("alfamart_session")?.value;
+
+  if (!token) {
+    return NextResponse.json(
+      { success: false, message: "Not logged in", user: null },
+      { status: 401 }
+    );
+  }
+
   try {
-    const token = request.cookies.get("alfamart_session")?.value;
-
-    if (!token) {
-      return NextResponse.json(
-        { success: false, message: "Not logged in", user: null },
-        { status: 401 }
-      );
-    }
-
     const secret = process.env.AUTH_SECRET;
 
     if (!secret) {

@@ -49,6 +49,11 @@ enum ReviewStatus {
   REJECTED
 }
 
+enum PolicyStatus {
+  DRAFT
+  PUBLISHED
+}
+
 // =========================
 // USER
 // =========================
@@ -57,6 +62,7 @@ model User {
   id           String   @id @default(cuid())
   name         String
   email        String   @unique
+  phone        String?  @unique
   passwordHash String
   role         UserRole @default(CUSTOMER)
 
@@ -109,7 +115,6 @@ model Product {
   price         Decimal  @db.Decimal(10, 2)
   originalPrice Decimal? @db.Decimal(10, 2)
 
-  // Product weight or volume
   weight     Decimal? @db.Decimal(10, 3)
   weightUnit String?
 
@@ -231,13 +236,16 @@ model Order {
   state         String
   pincode       String
 
-  razorpayOrderId   String?
-  razorpayPaymentId String?
+  // Razorpay payment details
+  razorpayOrderId   String? @unique
+  razorpayPaymentId String? @unique
+  razorpaySignature String?
 
   adminNote      String? @db.Text
   trackingNumber String?
 
-  items OrderItem[]
+  items         OrderItem[]
+  statusHistory OrderStatusHistory[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -276,6 +284,23 @@ model OrderItem {
 }
 
 // =========================
+// ORDER STATUS HISTORY
+// =========================
+
+model OrderStatusHistory {
+  id String @id @default(cuid())
+
+  orderId String
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  status    OrderStatus
+  note      String?     @db.Text
+  changedAt DateTime    @default(now())
+
+  @@index([orderId, changedAt])
+}
+
+// =========================
 // GIFT HAMPER
 // =========================
 
@@ -292,20 +317,26 @@ model GiftHamper {
   isActive       Boolean          @default(true)
   isFeatured     Boolean          @default(false)
   items          GiftHamperItem[]
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([isActive])
   @@index([isFeatured])
 }
+
+// =========================
+// GIFT HAMPER ITEM
+// =========================
 
 model GiftHamperItem {
   id        String     @id @default(cuid())
   hamperId  String
   productId String
   quantity  Int        @default(1)
-  hamper    GiftHamper @relation(fields: [hamperId], references: [id], onDelete: Cascade)
-  product   Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  hamper  GiftHamper @relation(fields: [hamperId], references: [id], onDelete: Cascade)
+  product Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@unique([hamperId, productId])
   @@index([productId])
@@ -381,11 +412,6 @@ model Review {
 // POLICY MANAGEMENT
 // =========================
 
-enum PolicyStatus {
-  DRAFT
-  PUBLISHED
-}
-
 model Policy {
   id      String @id @default(cuid())
   title   String
@@ -401,6 +427,7 @@ model Policy {
   @@index([status])
   @@index([updatedAt])
 }
+
 // =========================
 // PASSWORD RESET OTP
 // =========================

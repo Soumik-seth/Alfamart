@@ -4,9 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { getUserFromToken, COOKIE_NAME } from "@/lib/auth";
 
 export async function GET(request: NextRequest) {
+  const token = request.cookies.get(COOKIE_NAME)?.value;
+
   try {
-    // Admin authentication
-    const token = request.cookies.get(COOKIE_NAME)?.value;
     const admin = await getUserFromToken(token);
 
     if (!admin) {

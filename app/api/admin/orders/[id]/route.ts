@@ -243,7 +243,20 @@ export async function PATCH(
           }
         }
 
-        // 14. Save order changes
+        // 14. Create status history only when status changes
+        if (existingOrder.status !== status) {
+          await tx.orderStatusHistory.create({
+            data: {
+              orderId: id,
+              status,
+              note:
+                adminNote ||
+                `Order status updated to ${status}.`,
+            },
+          });
+        }
+
+        // 15. Save order changes
         return await tx.order.update({
           where: { id },
           data: {
@@ -259,6 +272,7 @@ export async function PATCH(
           },
           include: {
             items: true,
+
             user: {
               select: {
                 id: true,
@@ -266,12 +280,18 @@ export async function PATCH(
                 email: true,
               },
             },
+
+            statusHistory: {
+              orderBy: {
+                changedAt: "asc",
+              },
+            },
           },
         });
       }
     );
 
-    // 15. Success response
+    // 16. Success response
     return NextResponse.json({
       success: true,
       message: "Order updated successfully.",
@@ -279,7 +299,7 @@ export async function PATCH(
     });
 
   } catch (error) {
-    // 16. Handle known errors
+    // 17. Handle known errors
     if (error instanceof Error) {
       const errorMessages: Record<string, string> = {
         ORDER_NOT_FOUND:
