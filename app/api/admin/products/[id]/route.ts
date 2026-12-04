@@ -378,7 +378,7 @@ export async function PATCH(
   }
 }
 
-// DELETE: Delete Product
+// DELETE: Soft Delete Product
 export async function DELETE(
   request: NextRequest,
   context: Context
@@ -400,18 +400,23 @@ export async function DELETE(
       );
     }
 
-    await prisma.product.delete({
+    // Soft delete: Keep product in database
+    // Only change its active status to false
+    await prisma.product.update({
       where: { id },
+      data: {
+        isActive: false,
+      },
     });
 
     return NextResponse.json({
-      message: "Product deleted successfully.",
+      message: "Product removed successfully.",
     });
   } catch (error) {
     console.error("DELETE product error:", error);
 
     return NextResponse.json(
-      { message: "Failed to delete product." },
+      { message: "Failed to remove product." },
       { status: 500 }
     );
   }

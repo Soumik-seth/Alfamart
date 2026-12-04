@@ -267,9 +267,11 @@ model OrderItem {
   orderId String
   order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-  productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  // Product can be deleted while preserving order history
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
+  // Snapshot data remains after product deletion
   productName  String
   productImage String?
   price        Decimal  @db.Decimal(10, 2)
@@ -330,10 +332,10 @@ model GiftHamper {
 // =========================
 
 model GiftHamperItem {
-  id        String     @id @default(cuid())
+  id        String @id @default(cuid())
   hamperId  String
   productId String
-  quantity  Int        @default(1)
+  quantity  Int    @default(1)
 
   hamper  GiftHamper @relation(fields: [hamperId], references: [id], onDelete: Cascade)
   product Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
