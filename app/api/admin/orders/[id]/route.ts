@@ -200,6 +200,13 @@ export async function PATCH(
 
         if (shouldDeductStock) {
           for (const item of existingOrder.items) {
+            // Validate product ID
+            if (!item.productId) {
+              throw new Error(
+                `PRODUCT_NOT_FOUND:${item.productName}`
+              );
+            }
+
             const result = await tx.product.updateMany({
               where: {
                 id: item.productId,
@@ -230,6 +237,13 @@ export async function PATCH(
 
         if (shouldRestoreStock) {
           for (const item of existingOrder.items) {
+            // Validate product ID
+            if (!item.productId) {
+              throw new Error(
+                `PRODUCT_NOT_FOUND:${item.productName}`
+              );
+            }
+
             await tx.product.update({
               where: {
                 id: item.productId,
@@ -343,6 +357,25 @@ export async function PATCH(
         );
       }
 
+      // Handle missing product ID
+      if (
+        error.message.startsWith("PRODUCT_NOT_FOUND:")
+      ) {
+        const productName = error.message.replace(
+          "PRODUCT_NOT_FOUND:",
+          ""
+        );
+
+        return NextResponse.json(
+          {
+            success: false,
+            message: `Product information is missing for ${productName}.`,
+          },
+          { status: 409 }
+        );
+      }
+
+      // Handle insufficient stock
       if (
         error.message.startsWith("INSUFFICIENT_STOCK:")
       ) {
@@ -366,7 +399,8 @@ export async function PATCH(
     return NextResponse.json(
       {
         success: false,
-        message: "Something went wrong while updating the order.",
+        message:
+          "Something went wrong while updating the order.",
       },
       { status: 500 }
     );
