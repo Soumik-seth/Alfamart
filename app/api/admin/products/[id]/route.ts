@@ -41,6 +41,51 @@ async function checkAdmin() {
   return { user };
 }
 
+// GET: Fetch Single Product for Editing
+export async function GET(
+  request: NextRequest,
+  context: Context
+) {
+  try {
+    const auth = await checkAdmin();
+    if (auth.response) return auth.response;
+
+    const { id } = await context.params;
+
+    const product = await prisma.product.findUnique({
+      where: { id },
+      include: {
+        category: true,
+        images: {
+          orderBy: {
+            sortOrder: "asc",
+          },
+        },
+        documents: true,
+      },
+    });
+
+    if (!product) {
+      return NextResponse.json(
+        { message: "Product not found." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      product,
+    });
+  } catch (error) {
+    console.error("GET single product error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to fetch product." },
+      { status: 500 }
+    );
+  }
+}
+
 // PATCH: Update Product
 export async function PATCH(
   request: NextRequest,
@@ -53,18 +98,18 @@ export async function PATCH(
     const { id } = await context.params;
     const body = await request.json();
 
-    const existing = await prisma.product.findUnique({
+    const existingProduct = await prisma.product.findUnique({
       where: { id },
     });
 
-    if (!existing) {
+    if (!existingProduct) {
       return NextResponse.json(
         { message: "Product not found." },
         { status: 404 }
       );
     }
 
-    const data: Record<string, unknown> = {};
+    const updateData: any = {};
 
     // Product Name
     if (body.name !== undefined) {
@@ -77,94 +122,115 @@ export async function PATCH(
         );
       }
 
-      const slug = createSlug(name);
+      updateData.name = name;
+
+      if (body.slug === undefined) {
+        updateData.slug = createSlug(name);
+      }
+    }
+
+    // Slug
+    if (body.slug !== undefined || updateData.slug !== undefined) {
+      const slug = createSlug(
+        String(body.slug ?? updateData.slug)
+      );
 
       if (!slug) {
         return NextResponse.json(
-          { message: "Enter a valid product name." },
+          { message: "Valid product slug is required." },
           { status: 400 }
         );
       }
 
-      const duplicate = await prisma.product.findFirst({
+      const slugExists = await prisma.product.findFirst({
         where: {
           slug,
           NOT: { id },
         },
       });
 
-      if (duplicate) {
+      if (slugExists) {
         return NextResponse.json(
-          { message: "This product name is already in use." },
+          { message: "This product slug already exists." },
           { status: 409 }
         );
       }
 
-      data.name = name;
-      data.slug = slug;
+      updateData.slug = slug;
     }
 
-    // Description
-    if (body.description !== undefined) {
-      const description = String(body.description).trim();
+    // SKU
+    if (body.sku !== undefined) {
+      const sku = String(body.sku).trim();
 
-      if (!description) {
+      if (!sku) {
         return NextResponse.json(
-          { message: "Description is required." },
+          { message: "Product SKU is required." },
           { status: 400 }
         );
       }
 
-      data.description = description;
+      const skuExists = await prisma.product.findFirst({
+        where: {
+          sku,
+          NOT: { id },
+        },
+      });
+
+      if (skuExists) {
+        return NextResponse.json(
+          { message: "This SKU already exists." },
+          { status: 409 }
+        );
+      }
+
+      updateData.sku = sku;
+    }
+
+    // Descriptions
+    if (body.description !== undefined) {
+      updateData.description = body.description;
     }
 
     if (body.shortDescription !== undefined) {
-      data.shortDescription =
-        String(body.shortDescription).trim() || null;
+      updateData.shortDescription = body.shortDescription;
     }
 
     // Price
     if (body.price !== undefined) {
       const price = Number(body.price);
 
-      if (!Number.isFinite(price) || price <= 0) {
+      if (!Number.isFinite(price) || price < 0) {
         return NextResponse.json(
-          { message: "Enter a valid price." },
+          { message: "Invalid product price." },
           { status: 400 }
         );
       }
 
-      data.price = price;
+      updateData.price = price;
     }
 
-    // Original Price
     if (body.originalPrice !== undefined) {
-      const originalPrice =
+      if (
         body.originalPrice === null ||
         body.originalPrice === ""
-          ? null
-          : Number(body.originalPrice);
-
-      const finalPrice =
-        body.price !== undefined
-          ? Number(body.price)
-          : Number(existing.price);
-
-      if (
-        originalPrice !== null &&
-        (!Number.isFinite(originalPrice) ||
-          originalPrice < finalPrice)
       ) {
-        return NextResponse.json(
-          {
-            message:
-              "Original price must be greater than or equal to selling price.",
-          },
-          { status: 400 }
-        );
-      }
+        updateData.originalPrice = null;
+      } else {
+        const originalPrice = Number(body.originalPrice);
 
-      data.originalPrice = originalPrice;
+        if (
+          !Number.isFinite(originalPrice) ||
+          originalPrice < 0
+        ) {
+          return NextResponse.json(
+            { message: "Invalid original price." },
+            { status: 400 }
+          );
+        }
+
+        updateData.originalPrice = originalPrice;
+      }
     }
 
     // Stock
@@ -173,200 +239,116 @@ export async function PATCH(
 
       if (!Number.isInteger(stock) || stock < 0) {
         return NextResponse.json(
-          { message: "Stock must be a non-negative integer." },
+          { message: "Invalid stock quantity." },
           { status: 400 }
         );
       }
 
-      data.stock = stock;
-    }
-
-    // SKU
-    if (body.sku !== undefined) {
-      const sku = String(body.sku).trim() || null;
-
-      if (sku) {
-        const duplicate = await prisma.product.findFirst({
-          where: {
-            sku,
-            NOT: { id },
-          },
-        });
-
-        if (duplicate) {
-          return NextResponse.json(
-            { message: "This SKU is already in use." },
-            { status: 409 }
-          );
-        }
-      }
-
-      data.sku = sku;
+      updateData.stock = stock;
     }
 
     // Category
     if (body.categoryId !== undefined) {
-      const categoryId = String(body.categoryId).trim();
+      const categoryId = String(body.categoryId);
 
       const category = await prisma.category.findUnique({
         where: { id: categoryId },
       });
 
-      if (!category) {
+      if (!category || !category.isActive) {
         return NextResponse.json(
-          { message: "Selected category not found." },
-          { status: 404 }
+          { message: "Please select a valid active category." },
+          { status: 400 }
         );
       }
 
-      data.categoryId = categoryId;
+      updateData.categoryId = categoryId;
     }
 
-    // Weight update
-    if (
-      body.weight !== undefined ||
-      body.weightUnit !== undefined
-    ) {
-      const weight =
-        body.weight === null || body.weight === ""
-          ? null
-          : body.weight !== undefined
-            ? Number(body.weight)
-            : existing.weight === null
-              ? null
-              : Number(existing.weight);
+    // Weight and Weight Unit
+    if (body.weight !== undefined) {
+      updateData.weight = body.weight;
+    }
 
-      const weightUnit =
-        body.weightUnit !== undefined
-          ? body.weightUnit
-            ? String(body.weightUnit)
-            : null
-          : existing.weightUnit;
+    if (body.weightUnit !== undefined) {
+      const weightUnit = String(body.weightUnit);
 
-      if (
-        (weight === null) !== (weightUnit === null)
-      ) {
-        return NextResponse.json(
-          {
-            message:
-              "Weight and weight unit must be provided together.",
-          },
-          { status: 400 }
-        );
-      }
-
-      if (
-        weight !== null &&
-        (!Number.isFinite(weight) || weight <= 0)
-      ) {
-        return NextResponse.json(
-          { message: "Enter a valid product weight." },
-          { status: 400 }
-        );
-      }
-
-      if (
-        weightUnit !== null &&
-        !ALLOWED_WEIGHT_UNITS.includes(weightUnit)
-      ) {
+      if (!ALLOWED_WEIGHT_UNITS.includes(weightUnit)) {
         return NextResponse.json(
           { message: "Invalid weight unit." },
           { status: 400 }
         );
       }
 
-      data.weight = weight;
-      data.weightUnit = weightUnit;
+      updateData.weightUnit = weightUnit;
     }
 
-    // Active status
+    // Active / Featured
     if (body.isActive !== undefined) {
-      if (typeof body.isActive !== "boolean") {
-        return NextResponse.json(
-          { message: "Invalid active status." },
-          { status: 400 }
-        );
-      }
-
-      data.isActive = body.isActive;
+      updateData.isActive = Boolean(body.isActive);
     }
 
-    // Featured status
     if (body.isFeatured !== undefined) {
-      if (typeof body.isFeatured !== "boolean") {
-        return NextResponse.json(
-          { message: "Invalid featured status." },
-          { status: 400 }
-        );
-      }
-
-      data.isFeatured = body.isFeatured;
+      updateData.isFeatured = Boolean(body.isFeatured);
     }
 
-    // Replace images if provided
+    // Update Product Images
     if (body.images !== undefined) {
       if (!Array.isArray(body.images)) {
         return NextResponse.json(
-          { message: "Invalid images data." },
+          { message: "Invalid product images." },
           { status: 400 }
         );
       }
 
-      data.images = {
+      updateData.images = {
         deleteMany: {},
-        create: body.images.map(
-          (
-            image: { url: string; publicId: string },
-            index: number
-          ) => ({
-            imageUrl: image.url,
-            publicId: image.publicId,
-            sortOrder: index,
-          })
-        ),
+        create: body.images.map((image: any, index: number) => ({
+          imageUrl: image.url,
+          publicId: image.publicId,
+          sortOrder: index,
+        })),
       };
     }
 
-    // Replace documents if provided
+    // Update Product Documents
     if (body.documents !== undefined) {
       if (!Array.isArray(body.documents)) {
         return NextResponse.json(
-          { message: "Invalid documents data." },
+          { message: "Invalid product documents." },
           { status: 400 }
         );
       }
 
-      data.documents = {
+      updateData.documents = {
         deleteMany: {},
-        create: body.documents.map(
-          (document: {
-            url: string;
-            publicId: string;
-            fileName: string;
-            fileType: string;
-          }) => ({
-            fileUrl: document.url,
-            publicId: document.publicId,
-            fileName: document.fileName,
-            fileType: document.fileType,
-          })
-        ),
+        create: body.documents.map((document: any) => ({
+          fileUrl: document.url,
+          publicId: document.publicId,
+          fileName: document.fileName,
+          fileType: document.fileType,
+        })),
       };
     }
 
-    const product = await prisma.product.update({
+    const updatedProduct = await prisma.product.update({
       where: { id },
-      data: data as any,
+      data: updateData,
       include: {
         category: true,
-        images: true,
+        images: {
+          orderBy: {
+            sortOrder: "asc",
+          },
+        },
         documents: true,
       },
     });
 
     return NextResponse.json({
+      success: true,
       message: "Product updated successfully.",
-      product,
+      product: updatedProduct,
     });
   } catch (error) {
     console.error("PATCH product error:", error);
@@ -389,19 +371,17 @@ export async function DELETE(
 
     const { id } = await context.params;
 
-    const existing = await prisma.product.findUnique({
+    const product = await prisma.product.findUnique({
       where: { id },
     });
 
-    if (!existing) {
+    if (!product) {
       return NextResponse.json(
         { message: "Product not found." },
         { status: 404 }
       );
     }
 
-    // Soft delete: Keep product in database
-    // Only change its active status to false
     await prisma.product.update({
       where: { id },
       data: {
@@ -410,13 +390,14 @@ export async function DELETE(
     });
 
     return NextResponse.json({
+      success: true,
       message: "Product removed successfully.",
     });
   } catch (error) {
     console.error("DELETE product error:", error);
 
     return NextResponse.json(
-      { message: "Failed to remove product." },
+      { message: "Failed to delete product." },
       { status: 500 }
     );
   }

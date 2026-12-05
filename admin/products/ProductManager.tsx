@@ -17,7 +17,15 @@ type ProductImage = {
   sortOrder: number;
 };
 
-type Product = {
+type ProductDocument = {
+  id: string;
+  fileUrl: string;
+  publicId: string;
+  fileName: string;
+  fileType: string;
+};
+
+export type Product = {
   id: string;
   name: string;
   slug: string;
@@ -27,15 +35,14 @@ type Product = {
   price: number | string;
   originalPrice: number | string | null;
   stock: number;
-
-  // Weight fields
   weight: number | string | null;
   weightUnit: string | null;
-
   isActive: boolean;
   isFeatured: boolean;
   category: Category;
+  categoryId?: string;
   images: ProductImage[];
+  documents?: ProductDocument[];
   createdAt: string;
 };
 
@@ -44,9 +51,10 @@ export default function ProductManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [editingProduct, setEditingProduct] =
+    useState<Product | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Fetch products
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
@@ -85,10 +93,24 @@ export default function ProductManager() {
     fetchProducts();
   }, [fetchProducts]);
 
-  // Delete product
+  function handleAdd() {
+    setEditingProduct(null);
+    setShowForm(true);
+  }
+
+  function handleEdit(product: Product) {
+    setEditingProduct(product);
+    setShowForm(true);
+  }
+
+  function handleClose() {
+    setShowForm(false);
+    setEditingProduct(null);
+  }
+
   async function handleDelete(id: string, name: string) {
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${name}"?`
+      `Are you sure you want to remove "${name}"?`
     );
 
     if (!confirmed) return;
@@ -97,12 +119,9 @@ export default function ProductManager() {
       setDeletingId(id);
       setError("");
 
-      const response = await fetch(
-        `/api/admin/products/${id}`,
-        {
-          method: "DELETE",
-        }
-      );
+      const response = await fetch(`/api/admin/products/${id}`, {
+        method: "DELETE",
+      });
 
       const data = await response.json();
 
@@ -116,7 +135,7 @@ export default function ProductManager() {
         previous.filter((product) => product.id !== id)
       );
 
-      alert("Product deleted successfully!");
+      alert(data.message || "Product removed successfully!");
     } catch (err) {
       setError(
         err instanceof Error
@@ -128,7 +147,6 @@ export default function ProductManager() {
     }
   }
 
-  // Format price
   function formatPrice(price: number | string) {
     return Number(price).toLocaleString("en-IN", {
       style: "currency",
@@ -137,14 +155,11 @@ export default function ProductManager() {
     });
   }
 
-  // Format weight
   function formatWeight(
     weight: number | string | null,
     unit: string | null
   ) {
-    if (weight === null || !unit) {
-      return "—";
-    }
+    if (weight === null || !unit) return "—";
 
     return `${Number(weight).toLocaleString("en-IN", {
       maximumFractionDigits: 3,
@@ -153,7 +168,6 @@ export default function ProductManager() {
 
   return (
     <div className={styles.container}>
-      {/* Page Header */}
       <div className={styles.header}>
         <div className={styles.heading}>
           <h1>Products</h1>
@@ -163,20 +177,18 @@ export default function ProductManager() {
         <button
           type="button"
           className={styles.addButton}
-          onClick={() => setShowForm(true)}
+          onClick={handleAdd}
         >
           <span>+</span> Add Product
         </button>
       </div>
 
-      {/* Product Count */}
       <div style={{ marginBottom: "20px" }}>
         <p style={{ color: "#718071", fontSize: "14px" }}>
           Total Products: <strong>{products.length}</strong>
         </p>
       </div>
 
-      {/* Error Message */}
       {error && (
         <div
           style={{
@@ -192,11 +204,8 @@ export default function ProductManager() {
         </div>
       )}
 
-      {/* Loading */}
       {loading ? (
-        <div className={styles.message}>
-          Loading products...
-        </div>
+        <div className={styles.message}>Loading products...</div>
       ) : products.length === 0 ? (
         <div className={styles.tableWrapper}>
           <div className={styles.emptyState}>
@@ -226,7 +235,6 @@ export default function ProductManager() {
             <tbody>
               {products.map((product) => (
                 <tr key={product.id}>
-                  {/* Product */}
                   <td>
                     <div
                       style={{
@@ -280,19 +288,14 @@ export default function ProductManager() {
                     </div>
                   </td>
 
-                  {/* Category */}
-                  <td>
-                    {product.category?.name || "Uncategorized"}
-                  </td>
+                  <td>{product.category?.name || "Uncategorized"}</td>
 
-                  {/* Price */}
                   <td>
                     <span className={styles.price}>
                       {formatPrice(product.price)}
                     </span>
                   </td>
 
-                  {/* Weight */}
                   <td>
                     <strong>
                       {formatWeight(
@@ -302,10 +305,8 @@ export default function ProductManager() {
                     </strong>
                   </td>
 
-                  {/* Stock */}
                   <td>{product.stock}</td>
 
-                  {/* Status */}
                   <td>
                     <span
                       className={
@@ -318,14 +319,21 @@ export default function ProductManager() {
                     </span>
                   </td>
 
-                  {/* Featured */}
-                  <td>
-                    {product.isFeatured ? "Yes" : "No"}
-                  </td>
+                  <td>{product.isFeatured ? "Yes" : "No"}</td>
 
-                  {/* Actions */}
                   <td>
-                    <div className={styles.actionButtons}>
+                    <div
+                      className={styles.actionButtons}
+                      style={{ gap: "8px" }}
+                    >
+                      <button
+                        type="button"
+                        className={styles.editButton}
+                        onClick={() => handleEdit(product)}
+                      >
+                        Edit
+                      </button>
+
                       <button
                         type="button"
                         className={styles.deleteButton}
@@ -347,10 +355,10 @@ export default function ProductManager() {
         </div>
       )}
 
-      {/* Add Product Form */}
       {showForm && (
         <ProductForm
-          onClose={() => setShowForm(false)}
+          product={editingProduct}
+          onClose={handleClose}
           onCreated={fetchProducts}
         />
       )}

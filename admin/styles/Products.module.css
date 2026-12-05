@@ -231,3 +231,21 @@
     font-size: 22px;
   }
 }
+
+
+
+.editButton {
+  background: #246b3b;
+  color: #ffffff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.editButton:hover {
+  background: #174b2c;
+}
