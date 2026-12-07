@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import styles from "../styles/Policy.module.css";
 
 type Policy = {
@@ -21,62 +21,111 @@ export default function PolicyManager() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
-  async function fetchPolicies() {
+  const fetchPolicies = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/admin/policies");
+      setMessage("");
+
+      const res = await fetch("/api/admin/policies", {
+        cache: "no-store",
+      });
+
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.error || "Failed to load policies");
+      if (!res.ok) {
+        throw new Error(
+          data.message || data.error || "Failed to load policies."
+        );
+      }
 
-      const list: Policy[] = data.policies || data;
+      const list: Policy[] = Array.isArray(data.policies)
+        ? data.policies
+        : [];
+
       setPolicies(list);
 
-      if (selected) {
-        const updated = list.find((p) => p.id === selected.id);
-        if (updated) setSelected(updated);
-      }
+      setSelected((previous) => {
+        if (previous) {
+          const updated = list.find(
+            (policy) => policy.id === previous.id
+          );
+
+          if (updated) return updated;
+        }
+
+        return list.length > 0 ? list[0] : null;
+      });
     } catch (error) {
+      console.error("Fetch policies error:", error);
+
+      setPolicies([]);
       setMessage(
-        error instanceof Error ? error.message : "Something went wrong"
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
       );
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     fetchPolicies();
-  }, []);
+  }, [fetchPolicies]);
 
-  async function savePolicy(status?: "DRAFT" | "PUBLISHED") {
+  async function savePolicy(
+    status?: "DRAFT" | "PUBLISHED"
+  ) {
     if (!selected) return;
 
     try {
       setSaving(true);
       setMessage("");
 
-      const res = await fetch(`/api/admin/policies/${selected.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: selected.title,
-          slug: selected.slug,
-          content: selected.content,
-          status: status || selected.status,
-        }),
-      });
+      const res = await fetch(
+        `/api/admin/policies/${selected.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            title: selected.title,
+            slug: selected.slug,
+            content: selected.content,
+            status: status || selected.status,
+          }),
+        }
+      );
 
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.error || "Failed to save policy");
+      if (!res.ok) {
+        throw new Error(
+          data.message || data.error || "Failed to save policy."
+        );
+      }
 
-      setSelected(data.policy || data);
-      setMessage("Policy saved successfully!");
+      const updatedPolicy: Policy = data.policy || data;
+
+      setSelected(updatedPolicy);
+
+      setMessage(
+        status === "PUBLISHED"
+          ? "Policy published successfully!"
+          : status === "DRAFT"
+          ? "Policy saved as draft successfully!"
+          : "Policy saved successfully!"
+      );
+
       await fetchPolicies();
     } catch (error) {
+      console.error("Save policy error:", error);
+
       setMessage(
-        error instanceof Error ? error.message : "Something went wrong"
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
       );
     } finally {
       setSaving(false);
@@ -84,7 +133,11 @@ export default function PolicyManager() {
   }
 
   if (loading) {
-    return <div className={styles.loading}>Loading policies...</div>;
+    return (
+      <div className={styles.loading}>
+        Loading policies...
+      </div>
+    );
   }
 
   return (
@@ -92,39 +145,53 @@ export default function PolicyManager() {
       <div className={styles.header}>
         <div>
           <h1>Policy Management</h1>
-          <p>Manage your store policies and publish updates.</p>
+          <p>
+            Manage your store policies and publish updates.
+          </p>
         </div>
       </div>
 
-      {message && <div className={styles.message}>{message}</div>}
+      {message && (
+        <div className={styles.message}>
+          {message}
+        </div>
+      )}
 
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
           <h3>All Policies</h3>
 
-          {policies.map((policy) => (
-            <button
-              key={policy.id}
-              className={`${styles.policyItem} ${
-                selected?.id === policy.id ? styles.active : ""
-              }`}
-              onClick={() => {
-                setSelected(policy);
-                setMessage("");
-              }}
-            >
-              <span>{policy.title}</span>
-              <small
-                className={
-                  policy.status === "PUBLISHED"
-                    ? styles.published
-                    : styles.draft
-                }
+          {policies.length === 0 ? (
+            <p>No policies found.</p>
+          ) : (
+            policies.map((policy) => (
+              <button
+                key={policy.id}
+                type="button"
+                className={`${styles.policyItem} ${
+                  selected?.id === policy.id
+                    ? styles.active
+                    : ""
+                }`}
+                onClick={() => {
+                  setSelected(policy);
+                  setMessage("");
+                }}
               >
-                {policy.status}
-              </small>
-            </button>
-          ))}
+                <span>{policy.title}</span>
+
+                <small
+                  className={
+                    policy.status === "PUBLISHED"
+                      ? styles.published
+                      : styles.draft
+                  }
+                >
+                  {policy.status}
+                </small>
+              </button>
+            ))
+          )}
         </aside>
 
         <section className={styles.editor}>
@@ -136,6 +203,7 @@ export default function PolicyManager() {
             <>
               <div className={styles.editorHeader}>
                 <h2>Edit Policy</h2>
+
                 <span
                   className={
                     selected.status === "PUBLISHED"
@@ -148,28 +216,42 @@ export default function PolicyManager() {
               </div>
 
               <label>Policy Title</label>
+
               <input
+                type="text"
                 value={selected.title}
                 onChange={(e) =>
-                  setSelected({ ...selected, title: e.target.value })
+                  setSelected({
+                    ...selected,
+                    title: e.target.value,
+                  })
                 }
                 placeholder="Enter policy title"
               />
 
               <label>URL Slug</label>
+
               <input
+                type="text"
                 value={selected.slug}
                 onChange={(e) =>
-                  setSelected({ ...selected, slug: e.target.value })
+                  setSelected({
+                    ...selected,
+                    slug: e.target.value,
+                  })
                 }
                 placeholder="privacy-policy"
               />
 
               <label>Policy Content</label>
+
               <textarea
                 value={selected.content}
                 onChange={(e) =>
-                  setSelected({ ...selected, content: e.target.value })
+                  setSelected({
+                    ...selected,
+                    content: e.target.value,
+                  })
                 }
                 placeholder="Write your policy here..."
                 rows={18}
@@ -177,14 +259,16 @@ export default function PolicyManager() {
 
               <div className={styles.actions}>
                 <button
+                  type="button"
                   onClick={() => savePolicy("DRAFT")}
                   disabled={saving}
                   className={styles.secondaryButton}
                 >
-                  Save as Draft
+                  {saving ? "Saving..." : "Save as Draft"}
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => savePolicy("PUBLISHED")}
                   disabled={saving}
                   className={styles.primaryButton}
