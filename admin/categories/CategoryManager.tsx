@@ -21,10 +21,24 @@ const emptyForm = {
   isActive: true,
 };
 
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+
 export default function CategoryManager() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [existingImageUrl, setExistingImageUrl] = useState("");
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [fileInputKey, setFileInputKey] = useState(0);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -54,6 +68,19 @@ export default function CategoryManager() {
     loadCategories();
   }, []);
 
+  // Generate image preview
+  useEffect(() => {
+    if (!selectedImage) {
+      setPreviewUrl("");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(selectedImage);
+    setPreviewUrl(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedImage]);
+
   function updateField(
     field: keyof typeof emptyForm,
     value: string | boolean
@@ -64,10 +91,15 @@ export default function CategoryManager() {
   function resetForm() {
     setForm(emptyForm);
     setEditingId(null);
+    setSelectedImage(null);
+    setExistingImageUrl("");
+    setPreviewUrl("");
+    setFileInputKey((previous) => previous + 1);
   }
 
   function editCategory(category: Category) {
     setEditingId(category.id);
+
     setForm({
       name: category.name,
       description: category.description || "",
@@ -75,26 +107,90 @@ export default function CategoryManager() {
       isActive: category.isActive,
     });
 
+    setExistingImageUrl(category.imageUrl || "");
+    setSelectedImage(null);
+    setFileInputKey((previous) => previous + 1);
+
     setMessage("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function saveCategory(event: React.FormEvent<HTMLFormElement>) {
+  function handleImageChange(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setMessage("Only JPG, JPEG, PNG and WebP images are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setMessage("Image size must be below 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setMessage("");
+    setSelectedImage(file);
+  }
+
+  // Upload image to Cloudinary
+  async function uploadCategoryImage(): Promise<string> {
+    if (!selectedImage) {
+      return existingImageUrl;
+    }
+
+    const uploadData = new FormData();
+    uploadData.append("file", selectedImage);
+
+    const response = await fetch("/api/admin/upload", {
+      method: "POST",
+      body: uploadData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Image upload failed.");
+    }
+
+    if (!data.file?.url) {
+      throw new Error("Image URL was not returned by the server.");
+    }
+
+    return data.file.url;
+  }
+
+  async function saveCategory(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
+
     setSaving(true);
     setMessage("");
 
     try {
+      // 1. Upload image if a new image is selected
+      const imageUrl = await uploadCategoryImage();
+
+      // 2. Save category details
       const response = await fetch(
         editingId
           ? `/api/admin/categories/${editingId}`
           : "/api/admin/categories",
         {
           method: editingId ? "PATCH" : "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+          },
           body: JSON.stringify({
             name: form.name,
             description: form.description,
+            imageUrl,
             sortOrder: Number(form.sortOrder),
             isActive: form.isActive,
           }),
@@ -108,6 +204,7 @@ export default function CategoryManager() {
       }
 
       setMessage(data.message);
+
       resetForm();
       await loadCategories();
     } catch (error) {
@@ -125,8 +222,12 @@ export default function CategoryManager() {
         `/api/admin/categories/${category.id}`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ isActive: !category.isActive }),
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            isActive: !category.isActive,
+          }),
         }
       );
 
@@ -203,7 +304,9 @@ export default function CategoryManager() {
             Category Name
             <input
               value={form.name}
-              onChange={(event) => updateField("name", event.target.value)}
+              onChange={(event) =>
+                updateField("name", event.target.value)
+              }
               placeholder="e.g. A2 Gir Cow Ghee"
               maxLength={80}
               required
@@ -221,6 +324,46 @@ export default function CategoryManager() {
               rows={4}
             />
           </label>
+
+          {/* CATEGORY IMAGE UPLOAD */}
+          <div>
+            <label htmlFor="categoryImage">
+              Category Picture
+            </label>
+
+            <input
+              key={fileInputKey}
+              id="categoryImage"
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              onChange={handleImageChange}
+              disabled={saving}
+            />
+
+            <small>
+              Supported formats: JPG, JPEG, PNG, WebP. Maximum size: 5 MB.
+            </small>
+
+            {(previewUrl || existingImageUrl) && (
+              <div style={{ marginTop: "12px" }}>
+                <p>
+                  {selectedImage ? "New Image Preview" : "Current Image"}
+                </p>
+
+                <img
+                  src={previewUrl || existingImageUrl}
+                  alt="Category preview"
+                  style={{
+                    width: "160px",
+                    height: "130px",
+                    objectFit: "cover",
+                    borderRadius: "10px",
+                    border: "1px solid #ddd",
+                  }}
+                />
+              </div>
+            )}
+          </div>
 
           <div className={styles.formRow}>
             <label>
@@ -262,6 +405,7 @@ export default function CategoryManager() {
                 type="button"
                 className={styles.cancelButton}
                 onClick={resetForm}
+                disabled={saving}
               >
                 Cancel
               </button>
@@ -279,7 +423,9 @@ export default function CategoryManager() {
         {loading ? (
           <p className={styles.empty}>Loading categories...</p>
         ) : categories.length === 0 ? (
-          <p className={styles.empty}>No categories found. Add your first category.</p>
+          <p className={styles.empty}>
+            No categories found. Add your first category.
+          </p>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
@@ -298,10 +444,14 @@ export default function CategoryManager() {
                   <tr key={category.id}>
                     <td>
                       <strong>{category.name}</strong>
-                      <small>{category.description || "No description"}</small>
+                      <small>
+                        {category.description || "No description"}
+                      </small>
                     </td>
+
                     <td>{category.slug}</td>
                     <td>{category.sortOrder}</td>
+
                     <td>
                       <button
                         type="button"
@@ -315,6 +465,7 @@ export default function CategoryManager() {
                         {category.isActive ? "Active" : "Inactive"}
                       </button>
                     </td>
+
                     <td>
                       <div className={styles.actions}>
                         <button
@@ -323,6 +474,7 @@ export default function CategoryManager() {
                         >
                           Edit
                         </button>
+
                         <button
                           type="button"
                           className={styles.deleteButton}
