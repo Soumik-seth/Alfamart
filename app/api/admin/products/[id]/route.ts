@@ -7,16 +7,6 @@ type Context = {
   params: Promise<{ id: string }>;
 };
 
-const ALLOWED_WEIGHT_UNITS = ["g", "kg", "ml", "L"];
-
-function createSlug(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 async function checkAdmin() {
   const user = await getCurrentUser();
 
@@ -39,6 +29,14 @@ async function checkAdmin() {
   }
 
   return { user };
+}
+
+function createSlug(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 // GET: Fetch Single Product for Editing
@@ -265,17 +263,54 @@ export async function PATCH(
       updateData.categoryId = categoryId;
     }
 
-    // Weight and Weight Unit
+    // Weight
     if (body.weight !== undefined) {
       updateData.weight = body.weight;
     }
 
+    // Weight Unit - Flexible Validation
     if (body.weightUnit !== undefined) {
-      const weightUnit = String(body.weightUnit);
+      const weightUnit = String(body.weightUnit).trim();
 
-      if (!ALLOWED_WEIGHT_UNITS.includes(weightUnit)) {
+      if (!weightUnit) {
         return NextResponse.json(
-          { message: "Invalid weight unit." },
+          { message: "Weight unit is required." },
+          { status: 400 }
+        );
+      }
+
+      // Allow common weight, volume and packaging units.
+      const normalizedUnit = weightUnit.toLowerCase();
+
+      const allowedUnits = [
+        "g",
+        "gm",
+        "gram",
+        "grams",
+        "kg",
+        "kgs",
+        "ml",
+        "l",
+        "ltr",
+        "liter",
+        "litre",
+        "piece",
+        "pieces",
+        "pcs",
+        "pack",
+        "packet",
+        "packets",
+        "box",
+        "bottle",
+        "jar",
+        "unit",
+      ];
+
+      if (!allowedUnits.includes(normalizedUnit)) {
+        return NextResponse.json(
+          {
+            message: `Invalid weight unit: ${weightUnit}`,
+          },
           { status: 400 }
         );
       }
@@ -292,7 +327,7 @@ export async function PATCH(
       updateData.isFeatured = Boolean(body.isFeatured);
     }
 
-    // Update Product Images
+    // Product Images
     if (body.images !== undefined) {
       if (!Array.isArray(body.images)) {
         return NextResponse.json(
@@ -311,7 +346,7 @@ export async function PATCH(
       };
     }
 
-    // Update Product Documents
+    // Product Documents
     if (body.documents !== undefined) {
       if (!Array.isArray(body.documents)) {
         return NextResponse.json(
