@@ -49,7 +49,7 @@ export default function FeaturedProducts() {
 
   const COUNT = products.length;
 
-  // Fetch featured products from database
+  // Fetch featured products
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
@@ -407,7 +407,7 @@ export default function FeaturedProducts() {
     };
   }, [COUNT]);
 
-  // 360 degree card animation
+  // Card animation
   useEffect(() => {
     const slider = sliderRef.current;
 
@@ -505,6 +505,7 @@ export default function FeaturedProducts() {
                           width={300}
                           height={300}
                           sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 25vw"
+                          unoptimized
                         />
                       ) : (
                         <div className="featured-no-image">

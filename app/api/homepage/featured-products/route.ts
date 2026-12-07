@@ -3,7 +3,15 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
+  const totalStart = performance.now();
+
+  let queryTime = 0;
+  let formatTime = 0;
+
   try {
+    // 1. Database query timing
+    const queryStart = performance.now();
+
     const products = await prisma.product.findMany({
       where: {
         isActive: true,
@@ -43,8 +51,14 @@ export async function GET() {
       },
     });
 
+    queryTime = performance.now() - queryStart;
+
+    // 2. Format products
+    const formatStart = performance.now();
+
     const formattedProducts = products.map((product) => {
       const price = Number(product.price);
+
       const originalPrice = product.originalPrice
         ? Number(product.originalPrice)
         : null;
@@ -73,15 +87,65 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({
-      products: formattedProducts,
-    });
+    formatTime = performance.now() - formatStart;
+
+    // 3. Total execution time
+    const totalTime = performance.now() - totalStart;
+
+    // 4. Terminal logs
+    console.log(
+      "========== FEATURED PRODUCTS API TIMING =========="
+    );
+
+    console.log(
+      `Database Query: ${queryTime.toFixed(2)} ms`
+    );
+
+    console.log(
+      `Formatting: ${formatTime.toFixed(2)} ms`
+    );
+
+    console.log(
+      `Total: ${totalTime.toFixed(2)} ms`
+    );
+
+    console.log(
+      `Products Found: ${products.length}`
+    );
+
+    console.log(
+      "=================================================="
+    );
+
+    // 5. API response
+    return NextResponse.json(
+      {
+        products: formattedProducts,
+      },
+      {
+        headers: {
+          "Server-Timing": `db;dur=${queryTime.toFixed(2)}, format;dur=${formatTime.toFixed(2)}, total;dur=${totalTime.toFixed(2)}`,
+        },
+      }
+    );
   } catch (error) {
+    const totalTime = performance.now() - totalStart;
+
     console.error("Featured products API error:", error);
 
+    console.error(
+      "API failed after:",
+      totalTime.toFixed(2),
+      "ms"
+    );
+
     return NextResponse.json(
-      { message: "Failed to fetch featured products." },
-      { status: 500 }
+      {
+        message: "Failed to fetch featured products.",
+      },
+      {
+        status: 500,
+      }
     );
   }
 }
