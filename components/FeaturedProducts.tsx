@@ -1,4 +1,3 @@
-
 "use client";
 
 import "../componentscss/FeaturedProducts.css";
@@ -50,7 +49,7 @@ export default function FeaturedProducts() {
   const COUNT = products.length;
 
   // Fetch featured products
-  const fetchProducts = useCallback(async () => {
+  const fetchProducts = useCallback(async (signal?: AbortSignal) => {
     try {
       setLoading(true);
       setError("");
@@ -60,6 +59,7 @@ export default function FeaturedProducts() {
         {
           method: "GET",
           cache: "no-store",
+          signal,
           headers: {
             Accept: "application/json",
           },
@@ -97,6 +97,11 @@ export default function FeaturedProducts() {
       setProducts(data.products);
       setActiveIndex(0);
     } catch (err) {
+      // component unmount hole request cancel hoy, tai error dekhano lagbe na
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return;
+      }
+
       console.error("Featured products error:", err);
 
       setError(
@@ -105,12 +110,18 @@ export default function FeaturedProducts() {
           : "Something went wrong while loading featured products."
       );
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    fetchProducts();
+    const controller = new AbortController();
+
+    fetchProducts(controller.signal);
+
+    return () => controller.abort();
   }, [fetchProducts]);
 
   // Clear added button timer
@@ -251,7 +262,7 @@ export default function FeaturedProducts() {
   useEffect(() => {
     const slider = sliderRef.current;
 
-    if (!slider || COUNT === 0) return;
+    if (!slider || COUNT === 0 || loading) return;
 
     const mq = window.matchMedia("(max-width: 600px)");
 
@@ -405,13 +416,13 @@ export default function FeaturedProducts() {
       window.removeEventListener("resize", setup);
       mq.removeEventListener("change", setup);
     };
-  }, [COUNT]);
+  }, [COUNT, loading]);
 
   // Card animation
   useEffect(() => {
     const slider = sliderRef.current;
 
-    if (!slider || COUNT === 0) return;
+    if (!slider || COUNT === 0 || loading) return;
 
     const allCards =
       slider.querySelectorAll<HTMLElement>(".featured-card");
@@ -444,7 +455,36 @@ export default function FeaturedProducts() {
     allCards.forEach((card) => observer.observe(card));
 
     return () => observer.disconnect();
-  }, [COUNT]);
+  }, [COUNT, loading]);
+
+  // Safety net: observer fail korleo screen er card gulo visible hobe
+  useEffect(() => {
+    if (loading || COUNT === 0) return;
+
+    const timer = setTimeout(() => {
+      const slider = sliderRef.current;
+
+      if (!slider) return;
+
+      const sliderRect = slider.getBoundingClientRect();
+
+      slider
+        .querySelectorAll<HTMLElement>(".featured-card")
+        .forEach((card) => {
+          const rect = card.getBoundingClientRect();
+
+          if (
+            rect.width > 0 &&
+            rect.right > sliderRect.left &&
+            rect.left < sliderRect.right
+          ) {
+            card.classList.add("is-visible");
+          }
+        });
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [loading, COUNT]);
 
   return (
     <section className="featured-section">
