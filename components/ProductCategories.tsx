@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import "../componentscss/Categories.css";
 
 type Category = {
@@ -132,6 +132,11 @@ export default function ProductCategories() {
               </div>
 
               <h3>{category.name}</h3>
+
+              {/* Animated arrow (left to right) */}
+              <span className="category-arrow" aria-hidden="true">
+                <ArrowRight className="category-arrow-icon" />
+              </span>
             </Link>
           ))}
         </div>

@@ -1,4 +1,3 @@
-
 /* =========================================
    PRODUCT CATEGORIES SECTION
 ========================================= */
@@ -277,4 +276,84 @@
   font-size: 14px;
   font-weight: 600;
   background: #eeeadb;
+}
+
+/* =========================================
+   CATEGORY ARROW (left to right animation)
+========================================= */
+
+.category-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 26px;
+  margin: 8px auto 0;
+  overflow: hidden;
+  color: var(--green, #246b3b);
+}
+
+.category-arrow-icon {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  animation: categoryArrowSlide 1.5s ease-in-out infinite;
+}
+
+/* hover korle arrow ta druto cholbe */
+@media (hover: hover) {
+  .category-card:hover .category-arrow-icon {
+    animation-duration: 0.8s;
+  }
+}
+
+@keyframes categoryArrowSlide {
+  0% {
+    transform: translateX(-16px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .category-arrow {
+    width: 36px;
+    height: 22px;
+    margin-top: 6px;
+  }
+
+  .category-arrow-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  @keyframes categoryArrowSlide {
+    0% {
+      transform: translateX(-12px);
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(12px);
+      opacity: 0;
+    }
+  }
+}
+
+/* reduce motion on thakle arrow sthir thakbe */
+@media (prefers-reduced-motion: reduce) {
+  .category-arrow-icon {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
