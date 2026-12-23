@@ -121,7 +121,7 @@ export default function ProductCategories() {
                     src={category.imageUrl}
                     alt={category.name}
                     fill
-                    sizes="(max-width: 600px) 45vw, (max-width: 900px) 30vw, 22vw"
+                    sizes="(max-width: 600px) 30vw, (max-width: 900px) 30vw, 22vw"
                     className="category-img"
                   />
                 ) : (
