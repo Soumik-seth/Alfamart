@@ -216,7 +216,7 @@
 
 /* =========================================
    MOBILE RESPONSIVE
-   3 ta card pasapasi + left/right swipe
+   2 ta lomba card + infinite left/right swipe
 ========================================= */
 
 @media (max-width: 600px) {
@@ -247,11 +247,10 @@
   /* grid er bodole ek line e horizontal slider */
   .categories-grid {
     display: flex;
-    gap: 10px;
+    gap: 12px;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -262,9 +261,9 @@
     display: none;
   }
 
-  /* 3 ta card + 2 ta gap (10px x 2 = 20px) */
+  /* 2 ta card + 1 ta gap (12px) */
   .category-card {
-    flex: 0 0 calc((100% - 20px) / 3);
+    flex: 0 0 calc((100% - 12px) / 2);
     scroll-snap-align: start;
   }
 
@@ -279,21 +278,31 @@
     transition-delay: 0s;
   }
 
+  /* loop er somoy card jate blink na kore, tai entrance animation off */
+  .categories-grid.is-loop .category-card {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  /* lomba card */
   .category-image {
-    border-radius: 11px;
+    aspect-ratio: 3 / 4;
+    border-radius: 12px;
   }
 
   .category-img {
-    padding: 6px;
+    object-fit: cover;
+    padding: 0;
   }
 
   .category-no-image {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .category-card h3 {
-    font-size: 12px;
-    margin-top: 8px;
+    font-size: 14px;
+    margin-top: 10px;
     line-height: 1.35;
   }
 
@@ -328,10 +337,6 @@
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .categories-grid {
-    scroll-behavior: auto;
-  }
-
   .category-card,
   .category-card:nth-child(odd),
   .category-card:nth-child(even) {
