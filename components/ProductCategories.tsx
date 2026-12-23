@@ -207,6 +207,10 @@ export default function ProductCategories() {
                 aria-hidden={copy !== 1 || undefined}
                 tabIndex={copy !== 1 ? -1 : undefined}
                 className="category-card"
+                // mobile e hold korle browser menu jeno na ase
+                onContextMenu={
+                  isMobile ? (e) => e.preventDefault() : undefined
+                }
               >
                 <div className="category-image">
                   {category.imageUrl ? (
