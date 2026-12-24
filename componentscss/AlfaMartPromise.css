@@ -6,6 +6,9 @@
   overflow: hidden;
   background: #F8F5E9;
   padding: 35px 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .promise-track {
@@ -13,10 +16,6 @@
   align-items: flex-start;
   width: max-content;
   animation: promise-scroll 40s linear infinite;
-}
-
-.promise-section:hover .promise-track {
-  animation-play-state: paused;
 }
 
 .promise-item {
@@ -45,17 +44,24 @@
   transition: translate 0.3s ease, background 0.3s ease;
 }
 
-.promise-item:hover .promise-icon {
-  translate: 0 -5px;
-  background: #DCE8D0;
-}
-
 .promise-item h3 {
   color: #315638;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
   margin: 0;
+}
+
+/* HOVER: sudhu mouse/trackpad device-er jonno */
+@media (hover: hover) and (pointer: fine) {
+  .promise-section:hover .promise-track {
+    animation-play-state: paused;
+  }
+
+  .promise-item:hover .promise-icon {
+    translate: 0 -5px;
+    background: #DCE8D0;
+  }
 }
 
 /* Right theke left scroll */
