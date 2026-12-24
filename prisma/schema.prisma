@@ -447,3 +447,18 @@ model PasswordResetOtp {
   @@index([email, createdAt])
   @@index([expiresAt])
 }
+model HeroSlide {
+  id         String   @id @default(cuid())
+  title      String?
+  subtitle   String?  @db.Text
+  imageUrl   String
+  publicId   String
+  buttonText String?
+  buttonLink String?
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
