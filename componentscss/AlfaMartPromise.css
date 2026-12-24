@@ -1,8 +1,8 @@
-
 /* ALFAMART PROMISE SECTION */
 
 .promise-section {
   width: 100%;
+  box-sizing: border-box;
   background: #F8F5E9;
   padding: 35px 24px;
 }
@@ -39,11 +39,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.3s ease, background 0.3s ease;
+  animation: promise-flip 1.8s ease-in-out infinite alternate;
+  transition: translate 0.3s ease, background 0.3s ease;
+}
+
+/* Left-right 180 degree rotation */
+@keyframes promise-flip {
+  from {
+    transform: perspective(400px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(400px) rotateY(180deg);
+  }
 }
 
 .promise-item:hover .promise-icon {
-  transform: translateY(-5px);
+  translate: 0 -5px;
   background: #DCE8D0;
 }
 

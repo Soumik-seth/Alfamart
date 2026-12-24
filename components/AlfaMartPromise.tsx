@@ -1,5 +1,4 @@
-
-import { 
+import {
   Leaf,
   ShieldCheck,
   BadgeCheck,
@@ -11,30 +10,12 @@ import {
 import "../componentscss/AlfaMartPromise.css";
 
 const promises = [
-  {
-    icon: Leaf,
-    title: "Naturally Sourced",
-  },
-  {
-    icon: ShieldCheck,
-    title: "No Harmful Chemicals",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Quality Assured",
-  },
-  {
-    icon: Truck,
-    title: "Pan India Shipping",
-  },
-  {
-    icon: HeartPulse,
-    title: "Supports Healthy Living",
-  },
-  {
-    icon: Sprout,
-    title: "Better Choices for a Greener Tomorrow",
-  },
+  { icon: Leaf, title: "Naturally Sourced" },
+  { icon: ShieldCheck, title: "No Harmful Chemicals" },
+  { icon: BadgeCheck, title: "Quality Assured" },
+  { icon: Truck, title: "Pan India Shipping" },
+  { icon: HeartPulse, title: "Supports Healthy Living" },
+  { icon: Sprout, title: "Better Choices for a Greener Tomorrow" },
 ];
 
 export default function AlfaMartPromise() {
@@ -42,11 +23,11 @@ export default function AlfaMartPromise() {
     <section className="promise-section">
       <div className="promise-container">
         <div className="promise-grid">
-          {promises.map((item, index) => {
+          {promises.map((item) => {
             const Icon = item.icon;
 
             return (
-              <div className="promise-item" key={index}>
+              <div className="promise-item" key={item.title}>
                 <div className="promise-icon">
                   <Icon size={30} strokeWidth={1.7} />
                 </div>
