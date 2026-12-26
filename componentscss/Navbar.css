@@ -655,3 +655,36 @@
     max-height: 100dvh;
   }
 }
+
+/* =========================================
+   FIXES (only additions)
+========================================= */
+
+/* Account icon same colour as Search and Cart */
+.nav-actions .nav-account-btn {
+  color: var(--dark-green, #174b2c);
+  transition: color 0.3s ease;
+}
+
+.nav-actions .nav-account-btn:hover {
+  color: var(--light-green, #78934d);
+}
+
+/* Chevron was being stretched to 22px */
+.nav-actions .nav-account-btn svg.account-chevron {
+  width: 15px;
+  height: 15px;
+}
+
+/* My Orders / My Account were centred; align left like Logout */
+.nav-actions .account-dropdown > a {
+  justify-content: flex-start;
+}
+
+/* Dropdown menu icons back to 18px */
+.nav-actions .account-dropdown > a svg,
+.nav-actions .account-logout-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
