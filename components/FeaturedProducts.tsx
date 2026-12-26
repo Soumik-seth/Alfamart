@@ -1,3 +1,4 @@
+
 "use client";
 
 import "../componentscss/FeaturedProducts.css";
@@ -35,20 +36,40 @@ type CartItem = Product & {
 
 const CART_KEY = "alfamart-cart";
 
+function waitForImage(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    const image = new window.Image();
+
+    image.onload = () => resolve();
+    image.onerror = () => resolve();
+
+    image.src = url;
+
+    if (image.complete) {
+      resolve();
+    }
+  });
+}
+
 export default function FeaturedProducts() {
   const sliderRef = useRef<HTMLDivElement>(null);
-  const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [lastAddedId, setLastAddedId] = useState<string | null>(null);
+  const [lastAddedId, setLastAddedId] = useState<string | null>(
+    null
+  );
 
   const COUNT = products.length;
 
-  // Fetch featured products
+  // Fetch products and preload initially visible images
   const fetchProducts = useCallback(async (signal?: AbortSignal) => {
     try {
       setLoading(true);
@@ -72,10 +93,13 @@ export default function FeaturedProducts() {
       if (!contentType.includes("application/json")) {
         const responseText = await response.text();
 
-        console.error("Featured Products API returned non-JSON:", {
-          status: response.status,
-          response: responseText.slice(0, 500),
-        });
+        console.error(
+          "Featured Products API returned non-JSON:",
+          {
+            status: response.status,
+            response: responseText.slice(0, 500),
+          }
+        );
 
         throw new Error(
           `API returned HTML instead of JSON. Status: ${response.status}. Check app/api/homepage/featured-products/route.ts`
@@ -94,11 +118,34 @@ export default function FeaturedProducts() {
         throw new Error("Invalid products response from API.");
       }
 
-      setProducts(data.products);
+      const fetchedProducts: Product[] = data.products;
+
+      // Wait for first 4 desktop images or first 2 mobile images
+      const visibleCount = window.matchMedia(
+        "(max-width: 600px)"
+      ).matches
+        ? 2
+        : 4;
+
+      const visibleProducts = fetchedProducts
+        .slice(0, visibleCount)
+        .filter((product) => product.image);
+
+      await Promise.all(
+        visibleProducts.map((product) =>
+          waitForImage(product.image!)
+        )
+      );
+
+      if (signal?.aborted) return;
+
+      setProducts(fetchedProducts);
       setActiveIndex(0);
     } catch (err) {
-      // component unmount hole request cancel hoy, tai error dekhano lagbe na
-      if (err instanceof DOMException && err.name === "AbortError") {
+      if (
+        err instanceof DOMException &&
+        err.name === "AbortError"
+      ) {
         return;
       }
 
@@ -112,6 +159,12 @@ export default function FeaturedProducts() {
     } finally {
       if (!signal?.aborted) {
         setLoading(false);
+
+        window.dispatchEvent(
+          new CustomEvent("homepage-section-ready", {
+            detail: "products",
+          })
+        );
       }
     }
   }, []);
@@ -457,7 +510,7 @@ export default function FeaturedProducts() {
     return () => observer.disconnect();
   }, [COUNT, loading]);
 
-  // Safety net: observer fail korleo screen er card gulo visible hobe
+  // Safety net for card animations
   useEffect(() => {
     if (loading || COUNT === 0) return;
 

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -14,28 +15,45 @@ type Category = {
   sortOrder: number;
 };
 
+function waitForImage(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    const image = new window.Image();
+
+    image.onload = () => resolve();
+    image.onerror = () => resolve();
+
+    image.src = url;
+
+    if (image.complete) {
+      resolve();
+    }
+  });
+}
+
 export default function ProductCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+
   const gridRef = useRef<HTMLDivElement>(null);
 
-  // mobile naki seta check
+  // Detect mobile screen
   useEffect(() => {
     const media = window.matchMedia("(max-width: 600px)");
+
     const update = () => setIsMobile(media.matches);
 
     update();
+
     media.addEventListener("change", update);
 
     return () => media.removeEventListener("change", update);
   }, []);
 
-  // loop er jonno mobile e list ta 3 bar render hobe
-  const loop = isMobile && categories.length > 2;
-  const copies = loop ? [0, 1, 2] : [1];
-
+  // Fetch categories and preload initially visible images
   useEffect(() => {
+    let isMounted = true;
+
     async function fetchCategories() {
       try {
         const response = await fetch("/api/homepage/categories");
@@ -45,25 +63,71 @@ export default function ProductCategories() {
         }
 
         const data = await response.json();
-        setCategories(data.categories || []);
+
+        const fetchedCategories: Category[] =
+          data.categories || [];
+
+        const visibleCount = window.matchMedia(
+          "(max-width: 600px)"
+        ).matches
+          ? 2
+          : 4;
+
+        const visibleCategories = fetchedCategories
+          .slice(0, visibleCount)
+          .filter((category) => category.imageUrl);
+
+        await Promise.all(
+          visibleCategories.map((category) =>
+            waitForImage(category.imageUrl!)
+          )
+        );
+
+        if (!isMounted) return;
+
+        setCategories(fetchedCategories);
       } catch (error) {
         console.error("Categories fetch error:", error);
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+
+          window.dispatchEvent(
+            new CustomEvent("homepage-section-ready", {
+              detail: "categories",
+            })
+          );
+        }
       }
     }
 
     fetchCategories();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
+  // Mobile infinite slider
+  const loop = isMobile && categories.length > 2;
+
+  const copies = loop ? [0, 1, 2] : [1];
+
+  // Card animation
   useEffect(() => {
-    const cards =
-      gridRef.current?.querySelectorAll<HTMLElement>(".category-card");
+    const container = gridRef.current;
 
-    if (!cards?.length) return;
+    if (!container || loading) return;
 
-    if (!("IntersectionObserver" in window)) {
-      cards.forEach((card) => card.classList.add("is-visible"));
+    const cards = container.querySelectorAll<HTMLElement>(
+      ".category-card"
+    );
+
+    if (typeof IntersectionObserver === "undefined") {
+      cards.forEach((card) =>
+        card.classList.add("is-visible")
+      );
+
       return;
     }
 
@@ -72,88 +136,89 @@ export default function ProductCategories() {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.15 }
+      {
+        threshold: 0.15,
+      }
     );
 
     cards.forEach((card) => observer.observe(card));
 
     return () => observer.disconnect();
-  }, [categories, loop]);
+  }, [categories, loading, isMobile]);
 
-  // infinite loop: user sob somoy majher copy te thakbe
+  // Mobile infinite scroll positioning
   useEffect(() => {
-    const grid = gridRef.current;
-    if (!grid || !loop) return;
+    const container = gridRef.current;
 
-    let timer: number | undefined;
-    let touching = false;
-    let width = grid.clientWidth;
+    if (!container || !loop || loading) return;
 
-    // ek ta puro set er width
+    let scrollTimer: ReturnType<typeof setTimeout>;
+
     const getSetWidth = () => {
-      const cards = grid.querySelectorAll<HTMLElement>(".category-card");
+      const cards = Array.from(
+        container.querySelectorAll<HTMLElement>(
+          ".category-card"
+        )
+      );
+
+      if (cards.length < categories.length * 2) return 0;
+
       return (
-        cards[categories.length].getBoundingClientRect().left -
-        cards[0].getBoundingClientRect().left
+        cards[categories.length].offsetLeft -
+        cards[0].offsetLeft
       );
     };
 
-    // prothom ba sesh copy te gele chupchap majher copy te niye asa
-    const recenter = () => {
-      if (touching) return;
-
+    const normalizeScroll = () => {
       const setWidth = getSetWidth();
 
-      if (grid.scrollLeft < setWidth - 2) {
-        grid.scrollLeft += setWidth;
-      } else if (grid.scrollLeft >= setWidth * 2 - 2) {
-        grid.scrollLeft -= setWidth;
+      if (setWidth <= 0) return;
+
+      if (container.scrollLeft < setWidth - 2) {
+        container.scrollLeft += setWidth;
+      } else if (
+        container.scrollLeft >= setWidth * 2 - 2
+      ) {
+        container.scrollLeft -= setWidth;
       }
     };
 
-    // scroll thamle tarpor recenter
-    const schedule = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(recenter, 100);
+    const initialize = () => {
+      const setWidth = getSetWidth();
+
+      if (setWidth > 0) {
+        container.scrollLeft = setWidth;
+      }
     };
 
-    const onTouchStart = () => {
-      touching = true;
+    const handleScroll = () => {
+      clearTimeout(scrollTimer);
+
+      scrollTimer = setTimeout(normalizeScroll, 120);
     };
 
-    const onTouchEnd = () => {
-      touching = false;
-      schedule();
-    };
+    initialize();
 
-    // screen rotate korle abar majhkhane set
-    const onResize = () => {
-      if (grid.clientWidth === width) return;
-      width = grid.clientWidth;
-      grid.scrollLeft = getSetWidth();
-    };
+    container.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
 
-    grid.scrollLeft = getSetWidth();
-
-    grid.addEventListener("scroll", schedule, { passive: true });
-    grid.addEventListener("touchstart", onTouchStart, { passive: true });
-    grid.addEventListener("touchend", onTouchEnd);
-    grid.addEventListener("touchcancel", onTouchEnd);
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", initialize);
 
     return () => {
-      window.clearTimeout(timer);
-      grid.removeEventListener("scroll", schedule);
-      grid.removeEventListener("touchstart", onTouchStart);
-      grid.removeEventListener("touchend", onTouchEnd);
-      grid.removeEventListener("touchcancel", onTouchEnd);
-      window.removeEventListener("resize", onResize);
+      clearTimeout(scrollTimer);
+
+      container.removeEventListener(
+        "scroll",
+        handleScroll
+      );
+
+      window.removeEventListener("resize", initialize);
     };
-  }, [categories, loop]);
+  }, [categories, loop, loading]);
 
   if (loading) {
     return (
@@ -163,19 +228,23 @@ export default function ProductCategories() {
             <span className="categories-subtitle">
               EXPLORE OUR COLLECTION
             </span>
+
             <h2>
-              Shop By <span>Categories</span>
+              Shop By <span>Category</span>
             </h2>
           </div>
-          <p style={{ textAlign: "center" }}>
+
+          <div className="categories-loading">
             Loading categories...
-          </p>
+          </div>
         </div>
       </section>
     );
   }
 
-  if (categories.length === 0) return null;
+  if (categories.length === 0) {
+    return null;
+  }
 
   return (
     <section className="categories-section">
@@ -186,31 +255,29 @@ export default function ProductCategories() {
           </span>
 
           <h2>
-            Shop By <span>Categories</span>
+            Shop By <span>Category</span>
           </h2>
 
           <p>
-            Discover nature’s goodness through our carefully
-            selected collection of authentic products.
+            Discover our collection of natural, authentic
+            and carefully selected products.
           </p>
         </div>
 
         <div
-          className={`categories-grid${loop ? " is-loop" : ""}`}
+          className={`categories-grid ${
+            loop ? "categories-mobile-loop" : ""
+          }`}
           ref={gridRef}
         >
           {copies.map((copy) =>
             categories.map((category) => (
               <Link
-                href={`/shop?category=${encodeURIComponent(category.slug)}`}
-                key={`${copy}-${category.id}`}
-                aria-hidden={copy !== 1 || undefined}
-                tabIndex={copy !== 1 ? -1 : undefined}
+                href={`/shop?category=${encodeURIComponent(
+                  category.slug
+                )}`}
                 className="category-card"
-                // mobile e hold korle browser menu jeno na ase
-                onContextMenu={
-                  isMobile ? (e) => e.preventDefault() : undefined
-                }
+                key={`${category.id}-${copy}`}
               >
                 <div className="category-image">
                   {category.imageUrl ? (
@@ -218,22 +285,25 @@ export default function ProductCategories() {
                       src={category.imageUrl}
                       alt={category.name}
                       fill
-                      loading={loop ? "eager" : "lazy"}
-                      sizes="(max-width: 600px) 60vw, (max-width: 900px) 30vw, 22vw"
+                      sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 25vw"
                       className="category-img"
+                      loading={
+                        copy === 1 || !loop
+                          ? "eager"
+                          : "lazy"
+                      }
                     />
                   ) : (
-                    <div className="category-no-image">
-                      No Image
+                    <div className="category-placeholder">
+                      🌿
                     </div>
                   )}
                 </div>
 
                 <h3>{category.name}</h3>
 
-                {/* Animated arrow (left to right) */}
-                <span className="category-arrow" aria-hidden="true">
-                  <ArrowRight className="category-arrow-icon" />
+                <span className="category-arrow">
+                  <ArrowRight size={16} />
                 </span>
               </Link>
             ))

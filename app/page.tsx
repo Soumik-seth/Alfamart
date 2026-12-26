@@ -8,18 +8,24 @@ import AlfaMartPromise from "@/components/AlfaMartPromise";
 import StoryElixir from "@/components/StoryElixir";
 import Reviews from "@/components/Reviews";
 import AnnouncementBar from "@/components/AnnouncementBar";
+import HomepagePreloader from "@/components/HomepagePreloader";
+
 export default function Home() {
   return (
-    <main>
-      <AnnouncementBar />
-      <Navbar />
-      <Hero />
-      <ProductCategories />
-      <FeaturedProducts />
-      <StoryElixir />
-      <AlfaMartPromise />
-      <Reviews />
-      <Footer />
-    </main>
+    <>
+      <HomepagePreloader />
+
+      <main>
+        <AnnouncementBar />
+        <Navbar />
+        <Hero />
+        <ProductCategories />
+        <FeaturedProducts />
+        <StoryElixir />
+        <AlfaMartPromise />
+        <Reviews />
+        <Footer />
+      </main>
+    </>
   );
 }

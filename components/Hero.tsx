@@ -25,30 +25,67 @@ const FALLBACK_SLIDE: HeroSlide = {
   sortOrder: 0,
 };
 
+function waitForImage(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    const image = new window.Image();
+
+    image.onload = () => resolve();
+    image.onerror = () => resolve();
+
+    image.src = url;
+
+    if (image.complete) {
+      resolve();
+    }
+  });
+}
+
 export default function Hero() {
-  const [slides, setSlides] = useState<HeroSlide[]>([FALLBACK_SLIDE]);
+  const [slides, setSlides] = useState<HeroSlide[]>([
+    FALLBACK_SLIDE,
+  ]);
+
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
 
     async function fetchSlides() {
+      let finalSlides = [FALLBACK_SLIDE];
+
       try {
         const response = await fetch("/api/hero-slides");
-        if (!response.ok) throw new Error("Failed to fetch hero slides");
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch hero slides");
+        }
 
         const data = await response.json();
 
-        if (isMounted && data.success && Array.isArray(data.slides)) {
-          if (data.slides.length > 0) {
-            setSlides(data.slides);
-          } else {
-            setSlides([FALLBACK_SLIDE]);
-          }
+        if (
+          data.success &&
+          Array.isArray(data.slides) &&
+          data.slides.length > 0
+        ) {
+          finalSlides = data.slides;
         }
       } catch (error) {
         console.error("Hero slider error:", error);
       }
+
+      // Wait for the first banner image to load.
+      await waitForImage(finalSlides[0].imageUrl);
+
+      if (!isMounted) return;
+
+      setSlides(finalSlides);
+
+      // Notify homepage preloader that Hero is ready.
+      window.dispatchEvent(
+        new CustomEvent("homepage-section-ready", {
+          detail: "hero",
+        })
+      );
     }
 
     fetchSlides();
@@ -121,7 +158,9 @@ export default function Hero() {
               }`}
               onClick={() => setActiveIndex(index)}
               aria-label={`Go to slide ${index + 1}`}
-              aria-current={index === activeIndex ? "true" : undefined}
+              aria-current={
+                index === activeIndex ? "true" : undefined
+              }
             />
           ))}
         </div>
